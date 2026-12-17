@@ -7,5 +7,110 @@
     "status": "posted",
     "media_id": "18143060452731986",
     "posted_at": "2026-12-17T23:25:11+00:00"
+  },
+  {
+    "id": "d2b_pratfall_effect",
+    "video": "videos/d2b_pratfall_effect_m.mp4",
+    "caption": "A small mistake can make people like you more ☕ Send this to your perfectionist friend",
+    "time": "2026-12-18T03:00:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d2c_ben_franklin_effect",
+    "video": "videos/d2c_ben_franklin_effect_m.mp4",
+    "caption": "Want someone to like you? Ask THEM for a favor 🤝 Send this to someone who owes you one",
+    "time": "2026-12-18T20:00:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d3a_walk_for_ideas",
+    "video": "videos/d3a_walk_for_ideas_m.mp4",
+    "caption": "Stuck on a problem? Go for a walk 🚶 Send this to the friend who's been stuck for weeks",
+    "time": "2026-12-18T23:30:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d3b_cocktail_party_effect",
+    "video": "videos/d3b_cocktail_party_effect_m.mp4",
+    "caption": "Your brain is always listening for your name 👂 Send this to the friend who never hears you",
+    "time": "2026-12-19T02:30:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d3c_jam_choices",
+    "video": "videos/d3c_jam_choices_m.mp4",
+    "caption": "More choices = less happy 🍓 Send this to the friend who takes 40 mins to pick a restaurant",
+    "time": "2026-12-19T20:00:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d4a_mere_exposure",
+    "video": "videos/d4a_mere_exposure_m.mp4",
+    "caption": "Why you hate a song… then love it a week later 🎵 Send this to the friend who hated your fav song",
+    "time": "2026-12-19T23:30:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d4b_gum_stuck_song",
+    "video": "videos/d4b_gum_stuck_song_m.mp4",
+    "caption": "Song stuck in your head? Chew gum 🎶 Send this to the friend who's had the same song stuck for 3 days",
+    "time": "2026-12-20T02:30:00+02:00",
+    "status": "pending"
+  },
+  {
+    "id": "d4c_ikea_effect",
+    "video": "videos/d4c_ikea_effect_m.mp4",
+    "caption": "Why you love the things you build, even when they're bad 🛠️ Send this to the friend proud of their wobbly shelf",
+    "time": "2026-12-20T20:00:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d5a_honest_placebo",
+    "video": "videos/d5a_honest_placebo_m.mp4",
+    "caption": "A fake pill worked… even when people KNEW it was fake 💊 Send this to the friend who swears by weird remedies",
+    "time": "2026-12-20T23:30:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d5b_talk_to_strangers",
+    "video": "videos/d5b_talk_to_strangers_m.mp4",
+    "caption": "Talking to strangers isn't as awkward as you think 🚆 Send this to the friend who'd rather text than call",
+    "time": "2026-12-21T02:30:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d5c_nasa_nap",
+    "video": "videos/d5c_nasa_nap_m.mp4",
+    "caption": "A 26-minute nap beats coffee 😴 Send this to the friend who always needs a nap",
+    "time": "2026-12-21T20:00:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d6a_write_worries",
+    "video": "videos/d6a_write_worries_m.mp4",
+    "caption": "Before a big test, write down your worries 📝 Send this to the friend with an exam coming up",
+    "time": "2026-12-21T23:30:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d6b_dunning_kruger",
+    "video": "videos/d6b_dunning_kruger_m.mp4",
+    "caption": "The people who know the least are often the most confident 👑 Send this to your way-too-confident friend",
+    "time": "2026-12-22T02:30:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d6c_multitasking",
+    "video": "videos/d6c_multitasking_m.mp4",
+    "caption": "You're probably not good at multitasking 📱 Send this to the friend who texts while you talk",
+    "time": "2026-12-22T20:00:00+02:00",
+    "status": "hold"
+  },
+  {
+    "id": "d7a_handwriting_notes",
+    "video": "videos/d7a_handwriting_notes_m.mp4",
+    "caption": "Typing notes feels faster, but you might remember less ✍️ Send this to the friend who types every word",
+    "time": "2026-12-22T23:30:00+02:00",
+    "status": "hold"
   }
 ]

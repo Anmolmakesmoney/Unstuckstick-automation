@@ -30,5 +30,5 @@ jobs:
         run: |
           git config user.name "unstuck-poster"
           git config user.email "poster@users.noreply.github.com"
-          git add schedule.json
+          git add -A schedule.json videos
           git diff --cached --quiet || (git commit -m "Update post status" && git push)

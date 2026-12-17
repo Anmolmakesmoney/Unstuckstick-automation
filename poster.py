@@ -89,6 +89,8 @@ def main():
             it["status"] = "posted"; it["media_id"] = pub["id"]
             it["posted_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
             print("  POSTED", pub["id"])
+            try: os.remove(it["video"]); it["video_deleted"] = True   # free hosting space once posted
+            except OSError: pass
         except Exception as e:
             it["status"] = "failed"; it["error"] = str(e)[:500]; print("  FAILED", e)
         save(items)
