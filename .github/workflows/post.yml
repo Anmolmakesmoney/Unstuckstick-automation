@@ -1,0 +1,31 @@
+name: Post scheduled reels
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: poster
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post due reels
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          OWNER=$(echo "${GITHUB_REPOSITORY%/*}" | tr '[:upper:]' '[:lower:]')
+          export MEDIA_BASE_URL="https://${OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          python3 poster.py
+      - name: Save schedule status
+        if: always()
+        run: |
+          git config user.name "unstuck-poster"
+          git config user.email "poster@users.noreply.github.com"
+          git add schedule.json
+          git diff --cached --quiet || (git commit -m "Update post status" && git push)
