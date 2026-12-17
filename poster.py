@@ -43,18 +43,31 @@ def main():
     global IG_ID
     items = json.load(open(SCHED))
     now = dt.datetime.now(dt.timezone.utc)
-    due = [it for it in items if it.get("status", "pending") == "pending"
-           and dt.datetime.fromisoformat(it["time"]) <= now]
+    due = [it for it in items if (it.get("status", "pending") == "pending"
+           and dt.datetime.fromisoformat(it["time"]) <= now) or it.get("status") == "publish_now"]
     if not due:
         print("Nothing due."); return
     if not IG_ID: IG_ID = find_ig_id()
     for it in due[:MAX_PER_RUN]:
+        if it.get("status") == "publish_now":                 # publish a prepared draft
+            try:
+                pub = call("POST", f"{IG_ID}/media_publish", {"creation_id": it["container_id"]})
+                it["status"] = "posted"; it["media_id"] = pub["id"]; print("  POSTED draft", pub["id"])
+            except Exception as e:
+                it["status"] = "failed"; it["error"] = str(e)[:500]; print("  FAILED", e)
+            save(items); continue
         when = dt.datetime.fromisoformat(it["time"])
         if (now - when).total_seconds() > LATE_LIMIT_H * 3600:
             it["status"] = "skipped_too_late"; save(items); print("Skipped (too late):", it["id"]); continue
         it["status"] = "publishing"; save(items)          # committed by the workflow even if we crash
         url = f"{BASE_URL}/{it['video']}"
         print("Posting", it["id"], url)
+        for _ in range(40):                                   # wait for GitHub Pages to serve the file
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30) as r:
+                    if r.status == 200: break
+            except Exception: pass
+            time.sleep(15)
         try:
             c = call("POST", f"{IG_ID}/media", {"media_type": "REELS", "video_url": url,
                                                 "caption": it["caption"], "share_to_feed": "true"})
@@ -68,6 +81,10 @@ def main():
                     raise RuntimeError(f"container failed: {st}")
             else:
                 raise RuntimeError("container never finished")
+            if it.get("mode") == "prepare":                   # draft only: uploaded + processed, not published
+                it["status"] = "ready"; it["container_id"] = cid
+                it["note"] = "Uploaded and processed, NOT published. Set status to publish_now within 24 h to post."
+                print("  READY (not published)", cid); save(items); continue
             pub = call("POST", f"{IG_ID}/media_publish", {"creation_id": cid})
             it["status"] = "posted"; it["media_id"] = pub["id"]
             it["posted_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
