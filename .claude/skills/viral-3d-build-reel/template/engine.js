@@ -1,90 +1,83 @@
 // Reusable pieces of the look. Everything is a pure function of time t, so frames are deterministic.
 import * as THREE from 'three';
+import { pbr } from './materials.js';
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const outBack = x => { x = clamp(x); const c = 1.4; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 export const ramp = (t, a, b) => smooth((t - a) / (b - a));
 export const HOLO = 0x1dff6a;
 
-export function noiseTex(base, vary = 18, size = 256, stripes = 0) {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, size, size);
-  const d = g.getImageData(0, 0, size, size); let s = 7;
-  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < d.data.length; i += 4) {
-    const y = Math.floor(i / 4 / size), n = (rnd() - .5) * vary + (stripes ? Math.sin(y / size * Math.PI * 2 * stripes) * vary * .6 : 0);
-    for (let k = 0; k < 3; k++) d.data[i + k] = clamp(d.data[i + k] + n, 0, 255);
-  }
-  g.putImageData(d, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 export const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .75, metalness: 0, ...o });
 export function mesh(geo, m, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o;
 }
 // Thin dark ink outline (inverted hull). Use on characters only.
-export function ink(o, w = .012) {
+export function ink(o, w = .0065) {
   const targets = []; o.traverse(m => m.isMesh && !m.userData.noInk && targets.push(m));
   for (const m of targets) {
-    const im = new THREE.MeshBasicMaterial({ color: 0x1b1412, side: THREE.BackSide });
+    const im = new THREE.MeshBasicMaterial({ color: 0x140c09, side: THREE.BackSide });
     im.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed = position + normalize(normal) * ${w.toFixed(4)};`); };
     im.customProgramCacheKey = () => 'ink' + w;
     const h = new THREE.Mesh(m.geometry, im); h.userData.noInk = true; m.add(h);
   }
   return o;
 }
-// SIGNATURE MOVE: part flies in as a green glowing hologram, lands, then turns solid.
+// SIGNATURE MOVE: part flies in as a glowing hologram (Fresnel rim + scan lines), lands, then a light sweep turns it solid.
 // Returns update(t). t0 = moment the narrator says the part's name.
-export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, solid = .3 } = {}) {
-  const home = obj.position.clone(), parts = [];
-  obj.traverse(m => m.isMesh && parts.push(m));
+export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, solid = .35 } = {}) {
+  const home = obj.position.clone(), parts = []; obj.traverse(m => m.isMesh && parts.push(m));
+  const u = { t: { value: 0 }, fade: { value: 1 }, col: { value: new THREE.Color(HOLO) } };
+  const ghost = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    vertexShader: 'varying vec3 n,v,w;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-p.xyz;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*p;gl_Position.z-=.0006*gl_Position.w;}',
+    fragmentShader: 'uniform float t,fade;uniform vec3 col;varying vec3 n,v,w;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.);float s=.5+.5*sin(w.y*90.-t*14.);gl_FragColor=vec4(col*(.7+f*1.1+s*.1),clamp((.15+f*.8+s*.06)*fade,0.,1.));}' });
   for (const m of parts) {
-    m.userData.real = m.material;
-    m.userData.ghost = new THREE.MeshBasicMaterial({ color: HOLO, transparent: true, opacity: .3, depthWrite: false, toneMapped: false, fog: false });
-    const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 25), new THREE.LineBasicMaterial({ color: HOLO, transparent: true, toneMapped: false, fog: false }));
-    m.add(e); m.userData.edges = e;
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 32), new THREE.LineBasicMaterial({ color: new THREE.Color(HOLO).multiplyScalar(1.1), transparent: true, fog: false }));
+    const g = new THREE.Mesh(m.geometry, ghost); g.renderOrder = 3; m.add(e, g); Object.assign(m.userData, { real: m.material, cast: m.castShadow, e, g });
   }
+  const none = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   return t => {
     const dt = t - t0; obj.visible = dt >= 0; if (!obj.visible) return;
-    const k = outBack(dt / fly), s = clamp((dt - fly - hold) / solid);
+    const k = outBack(dt / fly), s = clamp((dt - fly - hold) / solid), on = dt >= fly + hold;
     obj.position.set(home.x + from[0] * (1 - k), home.y + from[1] * (1 - k), home.z + from[2] * (1 - k));
-    for (const m of parts) {
-      m.material = dt < fly + hold ? m.userData.ghost : m.userData.real;
-      m.castShadow = dt >= fly + hold;
-      m.userData.ghost.opacity = .26 + .16 * Math.sin(dt * 18) ** 2;
-      m.userData.edges.visible = s < 1; m.userData.edges.material.opacity = 1 - s;
-    }
+    u.t.value = t; u.fade.value = (1 - s) * (on ? 1.5 : .85 + .15 * Math.sin(dt * 26));
+    for (const m of parts) { const d = m.userData; m.material = on ? d.real : none; m.castShadow = on && d.cast; d.e.visible = d.g.visible = s < 1; d.e.material.opacity = 1 - s; }
   };
 }
-// Original chibi hero: head is ~40% of height, dot eyes, thick brows. Recolour/re-hat per channel.
-export function hero({ skin = 0xe9b48c, top = 0x2f8f9d, hat = 0xc8452f, pants = 0x2b3350, boots = 0xd9d3c4 } = {}) {
-  const g = new THREE.Group(), M = c => mat(c, { roughness: .85 });
-  const body = new THREE.Group(); g.add(body);
-  body.add(mesh(new THREE.CapsuleGeometry(.2, .2, 8, 20), M(top), 0, .5, 0));
+// Original chibi hero: head ~40% of height, glossy dot eyes, thick brows, knit sweater, canvas cap. Recolour/re-hat per channel.
+export function hero({ skin = 0xe6b492, top = 0x2f8f9d, hat = 0xb5402c, pants = 0x35435f, boots = 0x7a4a2c, hair = 0x4a2a1a } = {}) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const S = pbr('skin', skin, { relief: 1, repeat: [2, 1] }), K = pbr('knit', top, { repeat: [1.7, 1], relief: 5 }), KA = pbr('knit', top, { repeat: [.75, .8], relief: 5 }), RB = pbr('knit', new THREE.Color(top).multiplyScalar(.75).getHex(), { repeat: [2.2, .25], relief: 5 }), C = pbr('canvas', hat, { repeat: [1.6, 1], relief: 1.4 }), P = pbr('canvas', pants, { relief: 2 }), L = pbr('leather', boots, { relief: 3 }), Hr = pbr('bark', hair, { repeat: [5, 1], relief: 6 });
+  body.add(mesh(new THREE.CapsuleGeometry(.2, .2, 14, 36), K, 0, .5, 0));
+  const hem = mesh(new THREE.TorusGeometry(.188, .032, 12, 36), RB, 0, .37, 0); hem.rotation.x = Math.PI / 2; const col = mesh(new THREE.TorusGeometry(.115, .042, 12, 32), RB, 0, .705, .01); col.rotation.x = Math.PI / 2; body.add(hem, col);
   const head = new THREE.Group(); head.position.y = .98; body.add(head);
-  const skull = mesh(new THREE.SphereGeometry(.3, 32, 24), M(skin)); skull.scale.set(1, .95, .95); head.add(skull);
-  const cap = mesh(new THREE.SphereGeometry(.325, 32, 16, 0, Math.PI * 2, 0, Math.PI * .46), M(hat), 0, .05, 0); head.add(cap);
-  const brim = mesh(new THREE.CylinderGeometry(.24, .24, .03, 24), M(hat), 0, .08, .24); brim.scale.z = .8; head.add(brim);
-  const black = new THREE.MeshBasicMaterial({ color: 0x1a1210 }), eyes = [], brows = [];
+  const skull = mesh(new THREE.SphereGeometry(.3, 48, 36), S); skull.scale.set(1, .95, .95); head.add(skull);
+  const hairM = mesh(new THREE.SphereGeometry(.312, 40, 24, Math.PI * .98, Math.PI * 1.04, 0, Math.PI * .66), Hr); hairM.scale.set(1, .97, .97); head.add(hairM);
+  const cap = mesh(new THREE.SphereGeometry(.33, 48, 24, 0, Math.PI * 2, 0, Math.PI * .4), C, 0, .045, -.005); head.add(cap);
+  const band = mesh(new THREE.TorusGeometry(.313, .017, 10, 48), C, 0, .148, -.005); band.rotation.x = Math.PI / 2; head.add(band, mesh(new THREE.SphereGeometry(.026, 14, 10), C, 0, .377, 0));
+  const bs = new THREE.Shape(); bs.absellipse(0, 0, .235, .21, 0, Math.PI); const bg = new THREE.ExtrudeGeometry(bs, { depth: .014, bevelSize: .008, bevelThickness: .008, bevelSegments: 3, curveSegments: 28 }); bg.rotateX(Math.PI / 2); const brim = mesh(bg, C, 0, .155, .225); brim.rotation.x = .14; head.add(brim);
+  const black = new THREE.MeshPhysicalMaterial({ color: 0x0d0807, roughness: .12, clearcoat: 1 }), dark = new THREE.MeshStandardMaterial({ color: 0x35160f, roughness: .7 }), eyes = [], brows = [];
   for (const s of [-1, 1]) {
-    const e = mesh(new THREE.SphereGeometry(.034, 12, 12), black, s * .105, -.02, .275); e.scale.set(.8, 1.35, .5); e.userData.noInk = true; head.add(e); eyes.push(e);
-    const b = mesh(new THREE.BoxGeometry(.1, .024, .03), black, s * .105, .062, .285); b.userData.noInk = true; head.add(b); brows.push(b);
-    head.add(mesh(new THREE.SphereGeometry(.06, 12, 12), M(skin), s * .295, -.03, 0));
+    const e = mesh(new THREE.SphereGeometry(.036, 20, 16), black, s * .108, -.012, .268); e.scale.set(.85, 1.35, .5); e.userData.noInk = true; const glint = mesh(new THREE.SphereGeometry(.009, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), .01, .013, .034); glint.userData.noInk = true; e.add(glint); head.add(e); eyes.push(e);
+    const b = mesh(new THREE.CapsuleGeometry(.013, .07, 6, 10), Hr, s * .108, .072, .274); b.userData.noInk = true; b.rotation.z = Math.PI / 2; head.add(b); brows.push(b);
+    const ear = mesh(new THREE.SphereGeometry(.062, 20, 16), S, s * .298, -.03, 0); ear.scale.set(.6, 1, .8); head.add(ear);
+    const blush = mesh(new THREE.CircleGeometry(.045, 20), new THREE.MeshBasicMaterial({ color: 0xe0623f, transparent: true, opacity: .16, depthWrite: false }), s * .172, -.088, .238); blush.rotation.y = s * .62; blush.userData.noInk = true; blush.castShadow = false; head.add(blush);
   }
-  const mouth = mesh(new THREE.SphereGeometry(.035, 12, 12), black, 0, -.14, .262); mouth.userData.noInk = true; head.add(mouth);
+  const nose = mesh(new THREE.SphereGeometry(.03, 18, 14), S, 0, -.062, .29); nose.userData.noInk = true; head.add(nose);
+  const mouth = mesh(new THREE.SphereGeometry(.036, 20, 14), dark, 0, -.145, .252); mouth.userData.noInk = true; head.add(mouth);
   const arms = [], legs = [];
   for (const s of [-1, 1]) {
-    const a = new THREE.Group(); a.position.set(s * .22, .64, 0); a.add(mesh(new THREE.CapsuleGeometry(.07, .2, 6, 12), M(top), 0, -.14, 0), mesh(new THREE.SphereGeometry(.075, 12, 12), M(skin), 0, -.32, 0)); body.add(a); arms.push(a);
-    const l = new THREE.Group(); l.position.set(s * .1, .32, 0); l.add(mesh(new THREE.CapsuleGeometry(.08, .14, 6, 12), M(pants), 0, -.12, 0), mesh(new THREE.SphereGeometry(.1, 12, 10), M(boots), 0, -.27, .04)); body.add(l); legs.push(l);
+    const a = new THREE.Group(); a.position.set(s * .21, .64, 0); const cuff = mesh(new THREE.TorusGeometry(.057, .024, 10, 24), RB, 0, -.265, 0); cuff.rotation.x = Math.PI / 2;
+    const th = mesh(new THREE.CapsuleGeometry(.022, .03, 6, 10), S, -s * .05, -.32, .035); th.rotation.z = -s * .6; a.add(mesh(new THREE.CapsuleGeometry(.07, .2, 10, 24), KA, 0, -.14, 0), cuff, mesh(new THREE.SphereGeometry(.068, 22, 18), S, 0, -.335, 0), th); body.add(a); arms.push(a);
+    const l = new THREE.Group(); l.position.set(s * .1, .32, 0); const boot = mesh(new THREE.SphereGeometry(.1, 22, 16), L, 0, -.25, .035); boot.scale.set(.9, .8, 1.25); const sole = mesh(new THREE.CylinderGeometry(.092, .098, .03, 24), pbr('leather', 0x2a211c), 0, -.32, .035); sole.scale.z = 1.3; l.add(mesh(new THREE.CapsuleGeometry(.08, .14, 10, 20), P, 0, -.12, 0), boot, sole); body.add(l); legs.push(l);
   }
-  ink(g);
+  ink(g, .0065);
   return { g, body, head, eyes, brows, mouth, arms, legs,
-    // mood: -1 angry … 0 neutral … 1 surprised
-    face(t, mood = 0, talk = 0) {
-      const blink = ((t + 1.6) % 3.1) < .1 ? .1 : 1;
-      eyes.forEach(e => e.scale.y = 1.35 * blink * (1 + .25 * Math.max(0, mood)));
-      brows.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * -.35 * Math.min(0, mood) * -1; b.position.y = .062 + .04 * Math.max(0, mood); });
-      mouth.scale.set(1 + .2 * Math.abs(mood), .25 + Math.max(0, mood) + talk * .8, .4);
+    // mood: -1 determined ... 0 neutral ... 1 surprised; smile 0..1
+    face(t, mood = 0, talk = 0, smile = 0) {
+      const blink = ((t + 1.6) % 3.1) < .1 ? .1 : 1, up = Math.max(0, mood), dn = Math.max(0, -mood);
+      eyes.forEach(e => e.scale.y = 1.35 * blink * (1 + .25 * up - .2 * dn));
+      brows.forEach((b, i) => { b.rotation.z = Math.PI / 2 + (i ? 1 : -1) * (.3 * dn - .22 * up); b.position.y = .072 + .022 * up - .014 * dn; });
+      mouth.scale.set(1 - .1 * up + smile * .7, .22 + up * .95 + talk * .8 + smile * .25, .42);
     } };
 }
 // Camera keys: [t, [pos], [target], fov]. Continuous move, never a hard cut.

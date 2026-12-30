@@ -36,17 +36,20 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 ## Workflow
 1. **Script** in the chat, with a beat table: time, line, problem, part, camera. Get the user's OK.
 2. **Voiceover first**, 1 take. Take word timestamps from it. All timing follows the voice.
-3. **Copy `template/`** to a working folder and run `npm install`. Edit `story.js` (parts, captions, camera, acting) and the "setting" block in `main.js`.
-4. **Stills:** `node render.cjs still 0,1.2,5.6`. View them. Check: hero's head in frame, part visible, captions clear of the action, frame 0 already interesting.
+3. **Copy `template/`** to a working folder and run `npm install`. Edit `story.js`, and `set.js` when the location changes.
+4. **Stills:** `node render.cjs still 0,1.2,5.6 720 720` (the last number is the width). View them, and run the graphics checklist. Check: hero's head in frame, part visible, captions clear of the action, frame 0 already interesting.
 5. **Draft:** `node render.cjs video 540`. View a contact sheet every 0.5 s and fix.
 6. **Sound:** a hit on every part landing, whoosh on camera moves, ambience, light music under the voice. The references all sit at about -14 LUFS.
-7. **Final:** `node render.cjs video 1080 mix.mp3`, run in the background. In a cloud session, speed is roughly 5 frames/s at 720p, so a 100 s reel takes 10+ minutes, longer at 1080p.
+7. **Final:** `node render.cjs video 1080 mix.mp3`, run in the background. The finishing passes make this slow on a cloud machine without a graphics card: time a short clip first, then tell the user how long the full one will take.
 8. **Deliver** the video. Post only after the user approves it.
 
 ## Template map
-- `engine.js`: `hero()`, `holoPart(obj, t0)`, `camAt()`, `captions()`, `ink()`, `noiseTex()`
-- `story.js`: the per-video file. The demo is 13 s: bathtub -> motor -> floats -> roof
-- `main.js`: lights, sky, water, trees, cabins, vignette
-- `render.cjs`: frame-accurate render to `out/`
+- `story.js`: the per-video file (parts, captions, camera, acting). The demo is 13 s: bathtub -> motor -> floats -> roof
+- `engine.js`: `hero()`, `holoPart(obj, t0)`, `camAt()`, `captions()`, `ink()`
+- `materials.js`: `pbr(kind, colour, {repeat, relief})`, textured materials made in code
+- `water.js`: mirror reflections, hull ripples, rain rings
+- `post.js`: contact shadows, mist, background blur, glow, colour grade, grain
+- `set.js`: sky, hills, trees, reeds, cabins, pier. Replace it for a new location
+- `main.js`: lights and wiring. `render.cjs`: frame-accurate render to `out/`
 
-The template is a tested starting point, simpler than the references. To close the gap, spend the time on more parts per beat, detailed textures, richer sets and secondary characters.
+Read `references/graphics.md` before building any new prop or set.

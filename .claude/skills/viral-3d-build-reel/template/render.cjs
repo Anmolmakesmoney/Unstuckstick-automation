@@ -13,14 +13,14 @@ const srv = http.createServer((q, s) => {
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async w => { const p = await b.newPage(); p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && console.error('PAGE', m.text()));
-    await p.goto(`http://127.0.0.1:${srv.address().port}/?w=${w}`); await p.waitForFunction('window.READY', null, { timeout: 30000 }); return p; };
+    await p.goto(`http://127.0.0.1:${srv.address().port}/?w=${w}`); await p.waitForFunction('window.READY', null, { timeout: 120000 }); return p; };
   const shot = async (p, t) => Buffer.from((await p.evaluate(t => window.renderAt(t), t)).split(',')[1], 'base64');
-  if (mode === 'still') { const p = await open(540); for (const t of a.split(',')) fs.writeFileSync(path.join(out, `still_${t}.jpg`), await shot(p, +t)); }
+  if (mode === 'still') { const p = await open(+(audio || 540)); for (const t of a.split(',')) fs.writeFileSync(path.join(out, `still_${t}.jpg`), await shot(p, +t)); }
   else {
     const w = +(a || 1080), pages = await Promise.all(Array.from({ length: WORKERS }, () => open(w))), n = Math.round(await pages[0].evaluate('DURATION') * FPS);
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', FPS, '-c:v', 'mjpeg', '-i', '-', ...(audio ? ['-i', audio, '-c:a', 'aac', '-b:a', '192k', '-af', 'loudnorm=I=-14:TP=-1.5', '-shortest'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', path.join(out, 'reel.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const t0 = Date.now(), ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', FPS, '-c:v', 'mjpeg', '-i', '-', ...(audio ? ['-i', audio, '-c:a', 'aac', '-b:a', '192k', '-af', 'loudnorm=I=-14:TP=-1.5', '-shortest'] : []), '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', path.join(out, 'reel.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let i = 0; i < n; i += WORKERS) for (const f of await Promise.all(pages.map((p, k) => i + k < n ? shot(p, (i + k) / FPS) : null))) if (f && !ff.stdin.write(f)) await new Promise(r => ff.stdin.once('drain', r));
-    ff.stdin.end(); const code = await new Promise(r => ff.on('close', r)); if (code) throw new Error('ffmpeg ' + code);
+    console.log(`${n} frames in ${((Date.now() - t0) / 1000).toFixed(0)}s`); ff.stdin.end(); const code = await new Promise(r => ff.on('close', r)); if (code) throw new Error('ffmpeg ' + code);
   }
   await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });
