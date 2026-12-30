@@ -20,7 +20,7 @@ Speed: without a graphics card, 1080p took about 3 s per frame, so 14 s of video
 | Story type | Style | How it is made |
 |---|---|---|
 | "Turn X into Y", inventions, engineering, history of a machine | **A. 3D build-up** (default) | `template/` in this skill |
-| A true rescue, near-miss or family drama story | **A2. 3D drama**: same characters and look, story beats instead of upgrades | `template/` plus the files in `examples/ski-rescue/` copied over it |
+| A true rescue, near-miss or family drama story (only when the user asks for it in this style) | **A2. 3D drama, shelved test**: same characters and look, story beats instead of upgrades | `template/` plus the files in `examples/ski-rescue/` copied over it |
 | "What if you were stuck in...", survival, mystery, disaster history | **B. Dark flat story** | 2D canvas/SVG, see style study |
 | Moral, psychology, parable | **C. Painted parable** | Generated images + animation, not three.js. Costs credits: ask first |
 
@@ -36,10 +36,12 @@ Every beat is the same loop: **new problem -> the hero adds one part -> it works
 Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and "but" as connectors. For history stories, check every fact against two sources before the voiceover.
 
 ## True drama stories (style A2)
-`examples/ski-rescue/` is a finished 30 s reel: snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
+**Shelved.** The user keeps this 3D style for the building niche (style A), at its normal pace: one continuous, calm camera as in the bathtub demo. The notes below are only for a drama reel the user asks for.
+
+`examples/ski-rescue/` is a 30 s test reel (not approved): snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
 - Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
 - Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
-- **Pace: fast.** The first version (one slow drifting camera, 37 s) was rejected as too slow. Use `camera.js`: a new angle about every second (27 shots in 30 s), each one moving, cut on the words. Mix orbits around the person in danger, a low angle looking up, the view straight down, close-ups of hands and faces, a camera that falls with the action, small tilts, a punch-in on each cut, whip blur, and shake on impacts. `WARP` speeds the voice, action and cuts together (about 1.2x); speed the voice file with `atempo` by the same amounts and shorten pauses.
+- **Pace: not settled.** Two versions were rejected: one slow drifting camera (37 s) as too slow, and 27 whip-blurred shots in 30 s (`camera.js`) as too dynamic and unwatchable. Do not reuse `camera.js` as it is.
 - Orbits show every direction, so the set needs scenery behind the camera too. Check stills at the start and end of every shot for objects blocking the lens.
 - Leave about 1 s of silence in the voice where the big action happens; slow motion fits in that gap.
 - `reach(hero, arm, worldPoint)` makes hands really hold things. `hero({ beanie, goggles, beard })` gives winter looks. Keep every helper in frame: line them up behind and beside the action, never in front of it.
