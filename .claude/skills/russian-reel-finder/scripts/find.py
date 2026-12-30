@@ -54,10 +54,10 @@ def youtube(url, again=True):
     rows = {}
     for e in shorts(json.loads(m.group(1))) if m else []:
         i = re.search(r'"videoId": "([\w-]{11})"', json.dumps(e)); o = e.get('overlayMetadata') or {}
-        title = (o.get('primaryText') or {}).get('content') or ''; views = count(json.dumps([o.get('secondRow'), o.get('secondaryText')], ensure_ascii=False)) or count(e.get('accessibilityText') or '')
+        label = e.get('accessibilityText') or ''; title = (o.get('primaryText') or {}).get('content') or (re.search(r'"(.*), [^,]*(?:,\d+[^,]*)?просмотр', label, re.S) or [0, ''])[1]; views = count(json.dumps([o.get('secondRow'), o.get('secondaryText')], ensure_ascii=False)) or count(e.get('accessibilityText') or '')
         if i: rows[i.group(1)] = dict(url='https://www.youtube.com/shorts/' + i.group(1), account=urllib.request.unquote(url.split('/')[3]) if '/@' in url else '', views=views, seconds=None, title=title, exact=False)
     if not rows and again: time.sleep(3); return youtube(url, False)   # pages sometimes come back empty once
-    return urllib.request.unquote(url), list(rows.values()), '' if any(r['views'] for r in rows.values()) else (err or 'page showed no view counts')
+    return urllib.request.unquote(url), list(rows.values()), '' if any(r['views'] and r['title'] for r in rows.values()) else (err or 'page showed no titles or view counts')
 def instagram(user):
     html, err = get(f'https://www.instagram.com/{user}/embed/'); c = ig_context(html)
     codes = [m['shortcode'] for m in ig_media(c) if m.get('is_video')] if c else []   # the profile page shows its 6 newest, without views
