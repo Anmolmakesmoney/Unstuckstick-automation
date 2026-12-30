@@ -3,19 +3,19 @@ import * as THREE from 'three';
 import { mesh, holoPart, hero, ramp, clamp } from './engine.js';
 import { pbr } from './materials.js';
 import { box } from './set.js';
-export const DURATION = 13;
+export const DURATION = 14.2;
 const say = (end, ...words) => ({ end, words });
 export const CAPTIONS = [
-  say(.75, [0.05, 'PUT'], [.3, 'A']), say(1.35, [.75, 'BATHTUB', 1]), say(2.2, [1.35, 'ON'], [1.55, 'A LAKE']),
-  say(3.1, [2.2, 'AND YOU'], [2.6, 'GET']), say(3.9, [3.1, 'A FREE'], [3.4, 'BOAT', 1]),
-  say(4.7, [4.0, 'BUT IT'], [4.3, 'DRIFTS']), say(5.5, [4.8, 'SO MAX'], [5.1, 'ADDS']), say(6.5, [5.5, 'AN OUTBOARD'], [6.0, 'MOTOR', 1]),
-  say(7.6, [6.8, 'NOW IT'], [7.1, 'TIPS OVER']), say(8.6, [7.7, 'SO HE'], [7.95, 'BOLTS ON']), say(9.5, [8.6, 'TWO'], [8.8, 'FLOATS', 1]),
-  say(10.4, [9.6, 'THEN'], [9.9, 'IT RAINS']), say(11.4, [10.4, 'SO UP'], [10.7, 'GOES']), say(12.8, [11.3, 'A ROOF', 1]),
+  say(.70, [0, 'PUT A'], [.21, 'BATHTUB', 1]), say(1.46, [.70, 'ON'], [.86, 'A LAKE']),
+  say(2.05, [1.46, 'AND YOU'], [1.91, 'GET']), say(2.95, [2.05, 'A FREE'], [2.29, 'BOAT', 1]),
+  say(4.15, [3.05, 'BUT IT'], [3.37, 'DRIFTS']), say(5.33, [4.27, 'SO MAX'], [5.04, 'ADDS']), say(6.45, [5.33, 'AN OUTBOARD'], [5.83, 'MOTOR', 1]),
+  say(7.95, [6.62, 'NOW IT'], [7.12, 'TIPS OVER']), say(9.06, [8.07, 'SO HE'], [8.57, 'BOLTS ON']), say(10.2, [9.06, 'FOUR'], [9.40, 'FLOATS', 1]),
+  say(11.28, [10.33, 'THEN IT'], [10.61, 'RAINS']), say(12.19, [11.31, 'SO UP'], [11.95, 'GOES']), say(13.3, [12.19, 'A'], [12.23, 'ROOF', 1]),
 ];
 export const CAMERA = [
-  [0, [1.7, 1.9, 4.1], [0, 1.05, 0], 42], [2.2, [2.6, 1.7, 4.6], [0, .6, 0], 42], [4.6, [-1.6, 1.5, 4.2], [-.2, .6, 0], 40],
-  [5.8, [-2.9, 1.6, 3.5], [-.55, .6, 0], 40], [7.6, [-1.2, 1.9, 4.4], [0, .5, 0], 42], [9.2, [1.4, 1.1, 4.4], [0, .3, 0], 42],
-  [11, [2.6, 2.3, 4.9], [0, .9, 0], 42], [13, [3.6, 2.2, 6.6], [0, .9, 0], 42],
+  [0, [1.7, 1.9, 4.1], [0, 1.05, 0], 42], [2.3, [2.6, 1.7, 4.6], [0, .6, 0], 42], [4.6, [-1.6, 1.5, 4.2], [-.2, .6, 0], 40],
+  [5.9, [-2.9, 1.6, 3.5], [-.55, .6, 0], 40], [7.7, [-1.2, 1.9, 4.4], [0, .5, 0], 42], [9.7, [1.4, 1.3, 4.7], [0, .35, 0], 42],
+  [12.3, [2.6, 2.1, 5.1], [0, .9, 0], 42], [14.2, [3.5, 2.0, 6.4], [0, .9, 0], 42],
 ];
 export function build(scene) {
   const boat = new THREE.Group(); scene.add(boat); const V = (x, y) => new THREE.Vector2(x, y), HP = Math.PI / 2;
@@ -48,7 +48,7 @@ export function build(scene) {
   roof.add(mesh(tarp, pbr('canvas', 0xd9a02c, { repeat: [2, 2], relief: 1.6, side: THREE.DoubleSide }), 0, 1.86, 0));
   const lamp = new THREE.Group(), glow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .55, .2) }); lamp.add(mesh(new THREE.CylinderGeometry(.05, .06, .025, 18), dark, 0, 0, 0), mesh(new THREE.CapsuleGeometry(.032, .05, 8, 16), glow, 0, .06, 0), mesh(new THREE.ConeGeometry(.065, .05, 18), dark, 0, .145, 0), mesh(new THREE.TorusGeometry(.035, .006, 6, 20), steel, 0, .19, 0)); lamp.children[1].castShadow = false; lamp.position.set(-.42, 1.3, .42); lamp.scale.setScalar(1.5); { const s = mesh(new THREE.CylinderGeometry(.005, .005, .3, 6), dark, 0, .35, 0); lamp.add(s); } roof.add(lamp);
   boat.add(roof); const light = new THREE.PointLight(0xffa04d, 0, 5, 1.8); light.position.set(-.42, 1.4, .6); boat.add(light);
-  const parts = [holoPart(motor, 5.35, { from: [-1.3, .7, .5] }), holoPart(floats, 8.0, { from: [0, -.1, 1.8] }), holoPart(roof, 10.6, { from: [0, 1.8, 0] })];
+  const parts = [holoPart(motor, 5.4, { from: [-1.3, .7, .5] }), holoPart(floats, 8.6, { from: [0, -.1, 1.8] }), holoPart(roof, 11.75, { from: [0, 1.8, 0] })];
   // drifting leaves on the lake
   const lg = new THREE.CircleGeometry(.05, 6); lg.scale(1, .55, 1); lg.rotateX(-HP); const lv = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), 70), o = new THREE.Object3D(), C = new THREE.Color(); for (let i = 0; i < 70; i++) lv.setColorAt(i, C.setHex([0xd07a20, 0xb8481c, 0xe0a62f][i % 3])); lv.frustumCulled = false; scene.add(lv);
   // rain streaks
@@ -56,16 +56,16 @@ export function build(scene) {
   const rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xcfe0ee, transparent: true, opacity: .3, fog: false })); rain.frustumCulled = false; scene.add(rain);
   return t => {
     parts.forEach(p => p(t)); prop.rotation.x = t * 30;
-    const land = clamp(t / .5), wob = t > .45 ? Math.exp(-(t - .45) * 2) * Math.sin((t - .45) * 9) : 0, tip = ramp(t, 6.7, 7.3) * (1 - ramp(t, 8.35, 8.7)), wet = ramp(t, 9.5, 10);
+    const land = clamp(t / .5), wob = t > .45 ? Math.exp(-(t - .45) * 2) * Math.sin((t - .45) * 9) : 0, tip = ramp(t, 7.0, 7.5) * (1 - ramp(t, 9.25, 9.65)), wet = ramp(t, 10.35, 10.85);
     max.g.position.y = .12 + (1 - land * land) * .9; max.g.rotation.z = (1 - land) * .4;
-    boat.position.y = -.13 + Math.sin(t * 1.7) * .025 - .07 * wob; boat.rotation.x = Math.sin(t * 1.3) * .03 + .13 * wob + tip * (.26 + Math.sin(t * 7) * .05); boat.rotation.z = Math.sin(t * 1.1) * .025; boat.rotation.y = ramp(t, 3.9, 5) * .5 * (1 - ramp(t, 6.3, 7));
-    const scared = Math.max(1 - ramp(t, .6, 1), tip, ramp(t, 9.6, 9.9) * (1 - ramp(t, 11, 11.4))), wave = ramp(t, 11.6, 11.9);
-    max.face(t, scared > .3 ? scared : (t > 4 && t < 5.4 ? -1 : 0), 0, Math.max(wave, ramp(t, 2.4, 2.8) * (1 - ramp(t, 3.9, 4.1))));
+    boat.position.y = -.13 + Math.sin(t * 1.7) * .025 - .07 * wob; boat.rotation.x = Math.sin(t * 1.3) * .03 + .13 * wob + tip * (.26 + Math.sin(t * 7) * .05); boat.rotation.z = Math.sin(t * 1.1) * .025; boat.rotation.y = ramp(t, 3.2, 4.5) * .5 * (1 - ramp(t, 6.3, 7));
+    const scared = Math.max(1 - ramp(t, .6, 1), tip, ramp(t, 10.5, 10.8) * (1 - ramp(t, 12.3, 12.7))), wave = ramp(t, 12.9, 13.2);
+    max.face(t, scared > .3 ? scared : (t > 3.4 && t < 5.4 ? -1 : 0), 0, Math.max(wave, ramp(t, 2.4, 2.8) * (1 - ramp(t, 3.1, 3.4))));
     max.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.z = s * (.25 + 1.9 * scared + Math.sin(t * 20) * .12 * scared + (i ? wave * (2.3 + .3 * Math.sin(t * 9)) : 0)); });
     max.head.rotation.set(0, Math.sin(t * .8) * .2 - ramp(t, 5.2, 5.6) * (1 - ramp(t, 6.6, 7)) * .9, Math.sin(t * 1.4) * .04);
-    lamp.rotation.z = Math.sin(t * 2.3) * .14; const on = t > 11.45; light.intensity = on ? 1.9 * wet * (1 + .06 * Math.sin(t * 17)) : 0; glow.color.setRGB(1, .55, .2).multiplyScalar(on ? 3.2 : .3);
+    lamp.rotation.z = Math.sin(t * 2.3) * .14; const on = t > 12.95; light.intensity = on ? 1.9 * wet * (1 + .06 * Math.sin(t * 17)) : 0; glow.color.setRGB(1, .55, .2).multiplyScalar(on ? 3.2 : .3);
     for (let i = 0; i < 70; i++) { const a = i * 2.4, r = 1.7 + (i * .137 % 1) * 7; o.position.set(Math.cos(a) * r + t * .05, .012 + .02 * Math.sin(t + i), Math.sin(a) * r * .9 - .8); o.rotation.y = i + t * .1; o.updateMatrix(); lv.setMatrixAt(i, o.matrix); } lv.instanceMatrix.needsUpdate = true;
-    rain.visible = t > 9.5; for (let i = 0; i < N; i++) { const x = ((i * 7.31) % 12) - 6, z = ((i * 3.77) % 11) - 7, y = 6 - ((t * 9 + i * 1.37) % 6); rp.set([x, y, z, x + .03, y + .26 * wet, z], i * 6); } rg.attributes.position.needsUpdate = true;
+    rain.visible = t > 10.35; for (let i = 0; i < N; i++) { const x = ((i * 7.31) % 12) - 6, z = ((i * 3.77) % 11) - 7, y = 6 - ((t * 9 + i * 1.37) % 6); rp.set([x, y, z, x + .03, y + .26 * wet, z], i * 6); } rg.attributes.position.needsUpdate = true;
     // hull: outrigger drums widen the ripples once they are on
     return { gloom: wet, boat: [boat.position.x, boat.position.z, boat.rotation.y, .5 * Math.abs(wob) + tip * .5 + ramp(t, 6, 6.4) * .25] };
   };

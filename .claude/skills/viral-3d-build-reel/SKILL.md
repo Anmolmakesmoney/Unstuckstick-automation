@@ -35,7 +35,7 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 ## Workflow
 1. **Script** in the chat, with a beat table: time, line, problem, part, camera. Get the user's OK.
-2. **Voiceover first**, 1 take. Take word timestamps from it. All timing follows the voice.
+2. **Voiceover first**, 1 take. If the user supplies the audio, fit it with a gentle `atempo` (about 0.92-1.1 keeps it natural), then `loudnorm=I=-14:TP=-1.5`. Get word times with `template/align.py`, and put captions, part landings and camera moves on those words. Hold about 1.5 s after the last word.
 3. **Copy `template/`** to a working folder and run `npm install`. Edit `story.js`, and `set.js` when the location changes.
 4. **Stills:** `node render.cjs still 0,1.2,5.6 720 720` (the last number is the width). View them, and run the graphics checklist. Check: hero's head in frame, part visible, captions clear of the action, frame 0 already interesting.
 5. **Draft:** `node render.cjs video 540`. View a contact sheet every 0.5 s and fix.
