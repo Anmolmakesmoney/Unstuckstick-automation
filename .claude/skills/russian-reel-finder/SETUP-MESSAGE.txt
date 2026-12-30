@@ -1,0 +1,10 @@
+I've attached a skill called russian-reel-finder. Please set it up to run every day.
+
+1. Offer me a new private GitHub repository called reel-finder. Once it exists, put the skill in it at .claude/skills/russian-reel-finder. You may commit and push to this repository's main branch, today and in every daily run, but only for this skill's files.
+2. Ask me to allow these websites for this environment: www.youtube.com, www.instagram.com and i.ytimg.com.
+3. Run the skill once now and show me today's 2-3 videos, so I can check them.
+4. When I say the results look good, create a scheduled task that starts a fresh session every day at 7:40 in the morning. Ask me for my time zone. Turn on phone notifications. Use this as the task's prompt:
+
+"Use the reel-finder repository. Attach it if it isn't attached, and get the latest main branch. Follow .claude/skills/russian-reel-finder/SKILL.md to find 2-3 new viral Russian-language animated story videos that I can remake in English. Send me the briefs in the chat in the skill's format, then mark them as sent, commit data/ and push it to main. If the push fails, tell me, because otherwise tomorrow will repeat the same videos. Only find and report: don't make videos, don't post anything and don't spend credits."
+
+Then tell me when the first run will happen.
