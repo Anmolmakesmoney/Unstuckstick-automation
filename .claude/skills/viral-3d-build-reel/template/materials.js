@@ -27,6 +27,7 @@ function bake(recipe, size, relief) {
   return [C, N, R].map(([c, g, d], k) => { g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (!k) t.colorSpace = THREE.SRGBColorSpace; return t; });
 }
 const RECIPES = {
+  snow: c => (u, v) => { const n = fbm(u, v, 5, 5, 6, 8), g = noise(u, v, 170, 170, 4), w = fbm(u + n * .1, v, 3, 14, 4, 12); return { h: n * .7 + w * .25 + g * .1, c: mixc(hex(c), [176, 196, 226], (1 - n) * .55).map(x => x * (.86 + n * .14 + g * .05)), r: .62 + n * .25 }; },
   // glossy bath enamel: hairline grime, a few rust-edged chips, drip stains
   enamel: c => (u, v) => { const n = fbm(u, v, 4, 4, 5, 3), chip = ss(.82, .84, fbm(u, v, 30, 22, 3, 9)), halo = ss(.76, .83, fbm(u, v, 30, 22, 3, 9)), drip = ss(.6, .85, fbm(u, v, 34, 2, 3, 21)) * .35;
     return { h: .5 + n * .12 - chip * .3, c: mixc(mixc(mixc(hex(c), [196, 176, 142], drip * (.4 + n * .7)), [168, 104, 58], halo * .4), [62, 46, 40], chip), r: mix(.13 + n * .16 + drip * .3, .85, chip) }; },

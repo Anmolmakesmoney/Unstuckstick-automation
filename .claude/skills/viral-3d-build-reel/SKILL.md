@@ -20,6 +20,7 @@ Speed: without a graphics card, 1080p took about 3 s per frame, so 14 s of video
 | Story type | Style | How it is made |
 |---|---|---|
 | "Turn X into Y", inventions, engineering, history of a machine | **A. 3D build-up** (default) | `template/` in this skill |
+| A true rescue, near-miss or family drama story | **A2. 3D drama**: same characters and look, story beats instead of upgrades | `template/` plus the files in `examples/ski-rescue/` copied over it |
 | "What if you were stuck in...", survival, mystery, disaster history | **B. Dark flat story** | 2D canvas/SVG, see style study |
 | Moral, psychology, parable | **C. Painted parable** | Generated images + animation, not three.js. Costs credits: ask first |
 
@@ -33,6 +34,15 @@ Every beat is the same loop: **new problem -> the hero adds one part -> it works
 6. **Last 5 s punchline.** Reality hits back (in one reel, a giant repair bill). End on the joke, or loop to the first frame.
 
 Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and "but" as connectors. For history stories, check every fact against two sources before the voiceover.
+
+## True drama stories (style A2)
+`examples/ski-rescue/` is a finished 37 s reel: snowy mountain set (`set.js`), scene and captions (`story.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
+- Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
+- Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
+- Leave about 1 s of silence in the voice where the big action happens; slow motion fits in that gap.
+- `reach(hero, arm, worldPoint)` makes hands really hold things. `hero({ beanie, goggles, beard })` gives winter looks. Keep every helper in frame: line them up behind and beside the action, never in front of it.
+- ElevenLabs results include word times, so `align.py` is only needed for audio from elsewhere.
+
 
 ## Look (style A)
 - **Hero:** head about 40% of height, dot eyes, thick brows, tiny mouth, thin dark ink outline on characters only.
