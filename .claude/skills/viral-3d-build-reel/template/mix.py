@@ -1,7 +1,7 @@
 # Voice + sound effects.  python3 mix.py vo.wav sfx_dir seconds out.wav     (edit CUES per reel)
 # One-shots: (file, time the PEAK should hit, loudest-100ms level in dB, seconds to skip)
 # Beds: (file, start, level in dB, (loop from, loop to), fade in, fade out start)
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 import numpy as np
 SR = 48000
 CUES = [('splash', .50, -19, 0), ('holo', 5.80, -27, 0), ('clunk', 6.50, -21, 0), ('tip', 7.20, -21, .85), ('holo', 9.00, -27, 0),
@@ -16,6 +16,8 @@ def load(p):
 src = lambda k: load(f'{folder}/{SOURCE.get(k, k)}.mp3')
 def smooth(x, sec):
     w = int(sec * SR); c = np.cumsum(np.concatenate([np.zeros(w), x, np.zeros(w)])); return ((c[w:] - c[:-w]) / w)[w // 2:w // 2 + len(x)]
+there = lambda c: os.path.exists(f'{folder}/{SOURCE.get(c[0], c[0])}.mp3') or print('no sound file, skipped:', c[0])
+CUES, BEDS = [c for c in CUES if there(c)], [c for c in BEDS if there(c)]
 fx = np.zeros((n, 2)); bed = np.zeros((n, 2))
 for k, at, level, skip in CUES:
     a = src(k)[int(skip * SR):]

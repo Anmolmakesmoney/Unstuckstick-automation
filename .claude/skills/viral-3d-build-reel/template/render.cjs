@@ -1,7 +1,8 @@
 // node render.cjs still 0,5.6,8.4   -> out/still_*.jpg
 // node render.cjs video [width=1080] [mix.wav, already levelled to -14 LUFS]  -> out/reel.mp4 (30 fps, 9:16)
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process');
-const { chromium } = require('playwright'), FPS = 30, WORKERS = 3;
+let chromium; try { ({ chromium } = require('playwright')); } catch { console.error('Playwright is missing. Run: node setup.cjs'); process.exit(1); }
+const FPS = 30, WORKERS = 3;
 const root = __dirname, types = { '.html': 'text/html', '.js': 'text/javascript' };
 const srv = http.createServer((q, s) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
@@ -11,7 +12,7 @@ const srv = http.createServer((q, s) => {
 (async () => {
   const [mode, a, audio] = process.argv.slice(2), out = path.join(root, 'out'); fs.mkdirSync(out, { recursive: true });
   await new Promise(r => srv.listen(0, '127.0.0.1', r));
-  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async w => { const p = await b.newPage(); p.on('pageerror', e => console.error('PAGE', e.message)); p.on('console', m => m.type() === 'error' && console.error('PAGE', m.text()));
     await p.goto(`http://127.0.0.1:${srv.address().port}/?w=${w}`); await p.waitForFunction('window.READY', null, { timeout: 120000 }); return p; };
   const shot = async (p, t) => Buffer.from((await p.evaluate(t => window.renderAt(t), t)).split(',')[1], 'base64');

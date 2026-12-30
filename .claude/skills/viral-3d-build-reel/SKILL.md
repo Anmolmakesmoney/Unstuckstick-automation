@@ -7,7 +7,16 @@ description: Make 60-140 s vertical English story reels in the viral Russian "3D
 
 Style study of four Russian reels (5.3M, 2.9M, 2.85M and 2.85M views). Per-reel measurements are in `references/style-study.md`. Copy the **format**, never the assets: use our own hero, script, sets and jokes. Do not reuse their characters (Seryoga's yellow jacket and brown beanie, Karlsson), footage, voice, or a line-by-line translation of a script.
 
-## Pick the style
+## First time on a new machine
+Works in Claude Code, in the cloud or on a computer. A chat without code tools can only write the script.
+1. Copy `template/` to a working folder and run `node setup.cjs`. It installs what is missing and lists anything the user must fix.
+2. Run `node render.cjs still 0,9.9 540 540` and look at both pictures: a boy jumping into a bathtub on a lake, then the tub on blue floats.
+3. Tell the user it works, show them a picture, and ask what their first video is about.
+
+What the user provides: a topic, and a voiceover file (from ElevenLabs or their own voice). If an ElevenLabs connector is on, offer to make the voice and sounds, and say it uses their credits. Without a voice, the video can still be made silent.
+
+Speed: without a graphics card, 1080p took about 3 s per frame, so 14 s of video took 20 minutes and 60 s would take about 80. Render in the background, and only after the stills are approved.
+
 | Story type | Style | How it is made |
 |---|---|---|
 | "Turn X into Y", inventions, engineering, history of a machine | **A. 3D build-up** (default) | `template/` in this skill |
@@ -35,21 +44,22 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 ## Workflow
 1. **Script** in the chat, with a beat table: time, line, problem, part, camera. Get the user's OK.
-2. **Voiceover first**, 1 take. If the user supplies the audio, fit it with a gentle `atempo` (about 0.92-1.1 keeps it natural), then `loudnorm=I=-14:TP=-1.5`. Get word times with `template/align.py`, and put captions, part landings and camera moves on those words. Hold about 1.5 s after the last word. Add sound with `template/mix.py`: list each effect's peak time in `CUES` so it hits the frame where the action lands (splash, hologram shimmer, clunk when the part turns solid), plus quiet beds (lake, motor, rain). Keep effects about 12 dB under the voice while it speaks. Effects are not stored in the skill; generate them with ElevenLabs sound effects (one take each, under 50 credits) or use the user's files. Mix after rendering with `ffmpeg -i out/reel.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k out/final.mp4`, so audio changes never need a new render.
-3. **Copy `template/`** to a working folder and run `npm install`. Edit `story.js`, and `set.js` when the location changes.
+2. **Voiceover first**, 1 take. If the user supplies the audio, fit it with a gentle `atempo` (about 0.92-1.1 keeps it natural), then `loudnorm=I=-14:TP=-1.5`. Get word times with `template/align.py`, and put captions, part landings and camera moves on those words. Hold about 1.5 s after the last word. Add sound with `template/mix.py`: list each effect's peak time in `CUES` so it hits the frame where the action lands (splash, hologram shimmer, clunk when the part turns solid), plus quiet beds (lake, motor, rain). Keep effects about 12 dB under the voice while it speaks. Effects are not stored in the skill; `references/sound.md` has working prompts and the exact commands. Mix after rendering with `ffmpeg -i out/reel.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k out/final.mp4`, so audio changes never need a new render.
+3. **Copy `template/`** to a working folder and run `node setup.cjs`. Edit `story.js`, and `set.js` when the location changes.
 4. **Stills:** `node render.cjs still 0,1.2,5.6 720 720` (the last number is the width). View them, and run the graphics checklist. Check: hero's head in frame, part visible, captions clear of the action, frame 0 already interesting.
 5. **Draft:** `node render.cjs video 540`. View a contact sheet every 0.5 s and fix.
 6. **Sound:** a hit on every part landing, whoosh on camera moves, ambience, light music under the voice. The references all sit at about -14 LUFS.
-7. **Final:** `node render.cjs video 1080 mix.mp3`, run in the background. The finishing passes make this slow on a cloud machine without a graphics card: time a short clip first, then tell the user how long the full one will take.
+7. **Final:** `node render.cjs video 1080`, run in the background. The finishing passes make this slow on a cloud machine without a graphics card: time a short clip first, then tell the user how long the full one will take.
 8. **Deliver** the video. Post only after the user approves it.
 
 ## Template map
-- `story.js`: the per-video file (parts, captions, camera, acting). The demo is 13 s: bathtub -> motor -> floats -> roof
+- `story.js`: the per-video file (parts, captions, camera, acting). The demo is 14 s: bathtub -> motor -> floats -> roof
 - `engine.js`: `hero()`, `holoPart(obj, t0)`, `camAt()`, `captions()`, `ink()`
 - `materials.js`: `pbr(kind, colour, {repeat, relief})`, textured materials made in code
 - `water.js`: mirror reflections, hull ripples, rain rings
 - `post.js`: contact shadows, mist, background blur, glow, colour grade, grain
 - `set.js`: sky, hills, trees, reeds, cabins, pier. Replace it for a new location
+- `setup.cjs`: installs and checks the tools. `align.py`: word times. `mix.py`: voice + effects
 - `main.js`: lights and wiring. `render.cjs`: frame-accurate render to `out/`
 
 Read `references/graphics.md` before building any new prop or set.
