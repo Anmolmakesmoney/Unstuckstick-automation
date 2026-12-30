@@ -85,7 +85,7 @@ def check(u):
         html, err = get(f'https://www.instagram.com/reel/{key(u)}/embed/captioned/'); c = ig_context(html); m = ig_media(c) if c else []
         return ig_row(m[0]) if m else dict(url=u, error=err or 'no data')
     d, err = ytdlp(u, '--skip-download')
-    return dict(url=u, account=d.get('channel') or d.get('uploader'), views=d.get('view_count'), date=d.get('upload_date'), seconds=d.get('duration'), title=d.get('title'), about=(d.get('description') or '')[:600], exact=True) if d else dict(url=u, error=err)
+    return dict(url=u, account=d.get('channel') or d.get('uploader'), views=d.get('view_count'), date=d.get('upload_date'), seconds=d.get('duration'), title=d.get('title'), about=(d.get('description') or '')[:1500], exact=True) if d else dict(url=u, error=err)
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a: sys.exit(__doc__)
