@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { mesh, holoPart, hero, reach, ramp, clamp, HOLO } from './engine.js';
 import { pbr } from './materials.js';
 import { box, height, LIFT, cableY, netMat } from './set.js';
-export const DURATION = 37.2;
+import { LENGTH } from './camera.js';
+export const DURATION = LENGTH;
 const say = (end, ...words) => ({ end, words });
 export const CAPTIONS = [
   say(.92, [0, "THEY'RE"], [.28, 'SHOUTING']), say(1.55, [.64, 'AT'], [.8, 'THIS'], [.96, 'DAD', 1]), say(3.05, [1.6, 'TO DROP'], [1.84, 'HIS'], [2.08, 'OWN SON', 1]),
@@ -16,12 +17,6 @@ export const CAPTIONS = [
   say(32.76, [31.98, 'AND THE'], [32.22, 'SKI'], [32.42, 'RESORT']), say(33.42, [32.79, 'GAVE'], [32.98, 'THOSE'], [33.14, 'KIDS']), say(35.0, [33.46, 'FREE', 1], [33.78, 'SEASON'], [34.38, 'PASSES']), say(35.98, [35.1, 'SO'], [35.54, 'WOULD'], [35.74, 'YOU']), say(37.1, [35.86, 'HAVE'], [36.02, 'LET'], [36.22, 'GO?', 1]),
 ];
 CAPTIONS.forEach((c, i) => { const n = CAPTIONS[i + 1]; if (n && c.end > n.words[0][0]) c.end = n.words[0][0]; });
-export const CAMERA = [
-  [0, [2.7, 6.9, 3.7], [1.0, 4.5, 0], 44], [2.9, [3.0, 5.5, 4.3], [.95, 4.85, 0], 42], [5.4, [2.3, 5.0, 3.3], [1.1, 4.85, 0], 40], [7.6, [4.0, 3.3, 9.6], [1.15, 2.95, 0], 44], [8.7, [3.6, 3.7, 8.6], [1.1, 3.4, 0], 44],
-  [10.0, [1.6, 5.4, 4.0], [.95, 5.0, 0], 42], [11.7, [2.0, 5.1, 3.7], [1.2, 4.88, .1], 42], [13.0, [-1.0, 1.3, 4.6], [-1.1, .95, 0], 42], [14.7, [-1.7, 1.5, 5.8], [-2.0, .75, 0], 42], [16.7, [2.3, 2.9, 7.4], [1.35, .75, 0], 46],
-  [19.1, [2.7, 3.2, 6.9], [1.4, .7, 0], 46], [20.2, [2.7, .8, 6.6], [1.35, 2.5, 0], 50], [21.6, [2.5, .75, 6.2], [1.3, 2.7, 0], 50], [22.8, [2.0, 4.9, 4.0], [1.1, 4.95, 0], 42], [24.3, [2.2, 5.5, 3.9], [1.2, 4.6, 0], 42],
-  [26.1, [2.3, 2.3, 6.9], [1.4, 1.0, 0], 46], [28.2, [1.9, 1.9, 6.5], [1.4, .8, 0], 46], [30.3, [1.6, 1.8, 7.8], [1.4, 1.4, -.6], 46], [32.6, [1.3, 1.7, 7.7], [1.4, 1.3, -.4], 46], [34.7, [1.2, 1.8, 7.8], [1.4, 1.35, -.2], 46], [36.1, [2.3, 6.0, 4.0], [.75, 5.1, 0], 42], [37.2, [1.8, 5.7, 3.4], [.7, 5.15, 0], 42],
-];
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 function chair() {
   const g = new THREE.Group(), st = pbr('steel', 0xc9ced4, { relief: 1 }), pad = pbr('leather', 0x23344d, { repeat: [3, 1], relief: 3 }), dk = pbr('plastic', 0x23272d);
@@ -80,7 +75,7 @@ export function build(scene, { fence }) {
     const wave = hit ? .62 * Math.exp(-tau * 2.1) * Math.sin(tau * 6.5) : 0, sag = (.1 + .1 * ramp(t, 18.1, 18.5) + (hit ? .13 * clamp(tau * 5) : 0) + wave) * (1 - down * .85);
     const padY = rimY - sag * .84 + .12;
     // grip point: just past the right end of the seat
-    lift.localToWorld(grip.set(1.14, -2.84 + pull * .13 - slip * .03, .2)); const swing = Math.sin(t * 2.1) * .1 + jolt * .09;
+    lift.localToWorld(grip.set(1.14, -2.84 + pull * .13 - slip * .03, .2)); const swing = Math.sin(t * 2.9) * .17 + jolt * .13;
     const hang = V(grip.x, grip.y - slip * .1, grip.z);
     boy.g.rotation.set(0, .1, .06 + swing); const off = local.clone().multiplyScalar(S).applyEuler(boy.g.rotation); const hp = hang.clone().sub(off); hp.y += pull * .05;
     if (!free) boy.g.position.copy(hp);
@@ -89,7 +84,7 @@ export function build(scene, { fence }) {
       const sit = clamp(k * 1.3 - .3); boy.g.rotation.set(-.42 * sit * (1 - .75 * ramp(t, 27.2, 27.7)), .1, (.06 + swing) * (1 - k) - .1 * Math.sin(k * 3.1)); boy.g.position.y -= .0 * sit;
     }
     const seat = free ? clamp(k * 1.3 - .3) : 0, joy = ramp(t, 27.2, 27.6);
-    boy.legs.forEach((l, i) => { l.rotation.x = -1.35 * seat + (free ? 0 : Math.sin(t * 6.5 + i * 3) * .45); l.rotation.z = (i ? 1 : -1) * .16 * seat; });
+    boy.legs.forEach((l, i) => { l.rotation.x = -1.35 * seat + (free ? 0 : Math.sin(t * 9 + i * 3) * .6); l.rotation.z = (i ? 1 : -1) * .16 * seat; });
     boy.g.updateMatrixWorld(true);
     const flail = free ? 1 - joy : 1; boy.arms.forEach((a, i) => { a.scale.y = 1; a.rotation.set(0, 0, (i ? 1 : -1) * (i || free ? 1.7 * flail + Math.sin(t * 9 + i * 2) * .3 * flail + joy * (2.55 + Math.sin(t * 10 + i) * .22 * (1 - ramp(t, 34.5, 35))) : 0)); });
     if (!free) reach(boy, 0, hang, 1.9);
@@ -123,6 +118,7 @@ export function build(scene, { fence }) {
     hSign(t); if (t > 34.9) sign.position.y = -4.5 * ramp(t, 34.9, 35.4); cards.forEach(({ o, u }, i) => { const c = crew[i]; o.position.set(c.b.x, 1.36 * c.s + .5 + Math.sin(t * 2 + i) * .03, c.b.z); o.rotation.y = Math.sin(t * 2.2 + i) * .35; u(t); });
     for (let i = 0; i < N; i++) { const x = ((i * 7.31 + t * .5) % 13) - 5.5, z = ((i * 3.77) % 12) - 5.5, y = 9 - ((t * (.55 + (i % 7) * .06) + i * 1.37) % 9.2); sp.set([x + Math.sin(t * .9 + i) * .2, y, z], i * 3); } sg.attributes.position.needsUpdate = true;
     const pt = t > HIT ? tau : -1; puffM.opacity = pt >= 0 ? .55 * Math.max(0, 1 - pt / 1.1) : 0; puff.visible = puffM.opacity > .01; for (let i = 0; i < P; i++) { const a = i * 2.4, r = .5 + Math.max(0, pt) * (1 + (i % 5) * .25); pp.set([BX + Math.cos(a) * r, .15 + (i % 7) * .07 + Math.max(0, pt) * .4, BZ + Math.sin(a) * r], i * 3); } pg.attributes.position.needsUpdate = true;
-    return { gloom: .45 * ramp(t, 8.6, 10.5) * (1 - ramp(t, 26.3, 27.6)) };
+    dad.head.getWorldPosition(tmp); const P3 = v => [v.x, v.y, v.z];
+    return { boy: P3(boy.g.localToWorld(V(0, .62, 0))), grip: P3(free ? grip : hang), dad: P3(tmp), gloom: .45 * ramp(t, 8.6, 10.5) * (1 - ramp(t, 26.3, 27.6)) };
   };
 }

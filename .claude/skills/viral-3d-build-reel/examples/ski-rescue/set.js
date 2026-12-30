@@ -41,7 +41,7 @@ class Cards {
   }
 }
 
-export const height = (x, z) => { const s = Math.max(0, -5 - z), b = Math.min(1, Math.hypot((x - 1.2) / 4, z / 3.4) ** 2); return s * .12 + (noise(x * .05 + 5, z * .05 + 5, 11, 11, 3) - .5) * (z > 0 ? .35 : Math.min(1, .35 - z * .12)) * b + (noise(x * .22 + 5, z * .3 + 5, 7, 7, 6) - .5) * .06 * b; };
+export const height = (x, z) => { const s = Math.max(0, -5 - z), b = Math.min(1, Math.hypot((x - 1.2) / 4, z / 3.4) ** 2); return s * .12 - Math.max(0, z - 7) * .16 + (noise(x * .05 + 5, z * .05 + 5, 11, 11, 3) - .5) * (z > 0 ? .35 : Math.min(1, .35 - z * .12)) * b + (noise(x * .22 + 5, z * .3 + 5, 7, 7, 6) - .5) * .06 * b; };
 export const LIFT = { x: 0, z: 0, top: 7.9, dx: -.42, dz: -1 }; // cable passes over the hero chair and climbs away
 export const cableY = d => LIFT.top + d * .13;
 export function towerAt(d, scene) {
@@ -58,21 +58,21 @@ export function netTex() {
 export const netMat = (rx, ry) => { const m = new THREE.MeshStandardMaterial({ color: 0xff5a12, emissive: 0x7a1c00, emissiveIntensity: .35, roughness: .6, side: THREE.DoubleSide, alphaMap: netTex(), alphaTest: .32 }); m.alphaMap.repeat.set(rx, ry); return m; };
 export function makeSet(scene) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), col = new THREE.Color();
-  const gg = new THREE.PlaneGeometry(90, 60, 260, 180); gg.rotateX(-Math.PI / 2); const gp = gg.attributes.position;
-  for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i) - 18; gp.setXYZ(i, x, height(x, z), z); } gg.computeVertexNormals();
-  scene.add(mesh(gg, pbr('snow', 0xf3f6fb, { repeat: [16, 11], relief: 2.6 })));
+  const gg = new THREE.PlaneGeometry(110, 110, 300, 300); gg.rotateX(-Math.PI / 2); const gp = gg.attributes.position;
+  for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i) + 7; gp.setXYZ(i, x, height(x, z), z); } gg.computeVertexNormals();
+  scene.add(mesh(gg, pbr('snow', 0xf3f6fb, { repeat: [20, 20], relief: 2.6 })));
   // mountains: ridged displaced sheets, rock on steep faces
-  [[-46, 17, 3, 0x8ba0bd, .5], [-68, 30, 8, 0x9db4d2, .7]].forEach(([z0, h, seedK, rock, far]) => {
+  [[62, 24, 5, 0x8ba0bd, .5], [-46, 17, 3, 0x8ba0bd, .5], [-68, 30, 8, 0x9db4d2, .7]].forEach(([z0, h, seedK, rock, far]) => {
     const g = new THREE.PlaneGeometry(190, 34, 240, 60); g.rotateX(-Math.PI / 2); const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), n = 1 - Math.abs(fbm(x / 190 + .5, z / 190 + .5, 7, 7, 6, seedK) - .5) * 2.6, e = Math.max(0, 1 - Math.abs(z) / 17); p.setY(i, h * e * (.25 + .75 * Math.max(0, n) * (.6 + .6 * noise(x / 190 + .5, .5, 5, 3, seedK + 2)))); }
     g.computeVertexNormals(); const n = g.attributes.normal, cs = new Float32Array(p.count * 3), a = new THREE.Color(rock).multiplyScalar(.62), b = new THREE.Color(0xeaf1fb);
     for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.max(0, (n.getY(i) - .42 + (noise(p.getX(i) / 190 + .5, p.getZ(i) / 190 + .5, 90, 90, 3) - .5) * .5) * 4)); col.copy(a).lerp(b, k); cs.set([col.r, col.g, col.b], i * 3); }
-    g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 })); m.position.set(0, 1, z0); scene.add(m);
+    g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 })); m.position.set(0, z0 > 0 ? -8 : 1, z0); scene.add(m);
   });
   // spruces carrying snow
   const needles = new Cards(), bark = pbr('bark', 0x6b4f3c, { repeat: [2, 3], relief: 6 }), sun = V(.75, .5, .4).normalize();
-  for (let i = 0; i < 96; i++) {
-    const side = i % 2 ? 1 : -1, far = i > 52, z = far ? rr(-34, -19) : rr(-17, 1), x = far ? rr(-26, 26) : 1 + side * rr(5.2 - z * .06, 15), y = height(x, z), H = rr(3.6, 7.2) * (far ? .9 : 1); if (Math.abs(x - LIFT.dx * -z) < 3.6 && far) continue;
+  for (let i = 0; i < 140; i++) {
+    const side = i % 2 ? 1 : -1, front = i > 95, far = i > 52, z = front ? rr(11, 40) : far ? rr(-34, -19) : rr(-17, 1), x = far ? rr(-26, 26) : 1 + side * rr(5.2 - z * .06, 15), y = height(x, z), H = rr(3.6, 7.2) * (far ? .9 : 1); if (Math.abs(x - LIFT.dx * -z) < 3.6 && far && !front) continue;
     scene.add(mesh(new THREE.CylinderGeometry(.03, .15, H, 8), bark, x, y + H / 2, z));
     const N = far ? 130 : 260; for (let k = 0; k < N; k++) { const f = (k / N) ** .85, a = k * 2.4, tier = .8 + .2 * Math.sin(f * 40), R = (1 - f) * H * .25 * tier + .08, o = V(Math.cos(a), -.45, Math.sin(a)).normalize(), p = V(x + o.x * R * .55, y + H * (.1 + f * .9), z + o.z * R * .55), l = Math.max(0, V(o.x, .4, o.z).normalize().dot(sun)), snow = rnd() < .5; col.setHex(snow ? 0xe9f1fc : 0x2f5140).multiplyScalar(snow ? .62 + l * .4 : .5 + l * 1.0 + rnd() * .2); if (snow) p.y += .05; needles.add(p, V(o.x, .7, o.z).normalize(), R * .6 + .08, col, o.negate(), .7); }
   }

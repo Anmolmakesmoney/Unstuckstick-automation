@@ -36,9 +36,11 @@ Every beat is the same loop: **new problem -> the hero adds one part -> it works
 Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and "but" as connectors. For history stories, check every fact against two sources before the voiceover.
 
 ## True drama stories (style A2)
-`examples/ski-rescue/` is a finished 37 s reel: snowy mountain set (`set.js`), scene and captions (`story.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
+`examples/ski-rescue/` is a finished 30 s reel: snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
 - Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
 - Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
+- **Pace: fast.** The first version (one slow drifting camera, 37 s) was rejected as too slow. Use `camera.js`: a new angle about every second (27 shots in 30 s), each one moving, cut on the words. Mix orbits around the person in danger, a low angle looking up, the view straight down, close-ups of hands and faces, a camera that falls with the action, small tilts, a punch-in on each cut, whip blur, and shake on impacts. `WARP` speeds the voice, action and cuts together (about 1.2x); speed the voice file with `atempo` by the same amounts and shorten pauses.
+- Orbits show every direction, so the set needs scenery behind the camera too. Check stills at the start and end of every shot for objects blocking the lens.
 - Leave about 1 s of silence in the voice where the big action happens; slow motion fits in that gap.
 - `reach(hero, arm, worldPoint)` makes hands really hold things. `hero({ beanie, goggles, beard })` gives winter looks. Keep every helper in frame: line them up behind and beside the action, never in front of it.
 - ElevenLabs results include word times, so `align.py` is only needed for audio from elsewhere.
