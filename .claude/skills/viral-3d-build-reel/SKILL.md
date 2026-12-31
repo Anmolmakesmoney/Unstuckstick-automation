@@ -40,6 +40,13 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 `examples/bench-to-bus/` is a full 105 s build reel (street that scrolls under a parked vehicle, 14 kids, rain, snow, interior shots). Reuse `street.js`, `kid.js`, and the patterns in `story.js`: `holo()` for parts that land, `leave()` for parts taken away, `VK` speed table with `dist(t)`. `seg.cjs` renders in resumable 2 s chunks, several workers at once; on a computer with a graphics card run it with `REEL_GPU=chrome` and `REEL_FFMPEG=<path>`.
 
+`examples/toilet-to-jet/` is a full 93 s build reel that leaves the ground: `air.js` (sky, runway, cloud fields, storm), `jet.js` (lofted body, wings, engines, folding wheels, paint sweep), and `story.js` (speed, height, pitch, roll, camera). Its audio is not stored; `mix.py` and `music.py` show every cue. Lessons from it:
+- Give each hand one fixed job with a smooth hand-over; never pick "the nearest arm" per frame. `jumps.cjs` finds hand and head jumps, hands inside heads, and camera turns over 50 degrees a second (keep it under about 58).
+- `at('word')` finds the first time a word is spoken. When a word repeats, pass which one: `at('nose', 1)`.
+- Folding or closing parts must fit inside the body: look at stills in the middle of the move, not only before and after.
+- See-through parts (glass, a clear nose) need clouds drawn first (`renderOrder` -5).
+- `bash four.sh 480 1.2,7.5,38 out.jpg` makes a contact sheet with four browsers in under a minute.
+
 Contact rules (the first cut failed on these): every wheel sits under a foot or beam and on the ground, kerbs included; nothing hangs in the air, use a jack while parts change; a part hovers, slams home without overshoot, and its sound hits at that exact moment (`LANDS` in `story.js` -> `lands.cjs` -> `mix.py`). Landing sounds are short dry workshop thuds (mallet, tyre drop, door panel), layered and varied. No chime or ringing steel. Look at zoomed stills of each contact before rendering.
 
 **Self-check before every final render. The user should never be the one to find these.** Think about each moment as if it were real, then look:
