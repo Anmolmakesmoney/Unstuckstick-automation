@@ -3,7 +3,7 @@ import { camAt, captions } from './engine.js';
 import { makeSky } from './set.js';
 import { makeStreet } from './street.js';
 import { makePost } from './post.js';
-import { DURATION, CAPTIONS, CAMERA, build } from './story.js';
+import { DURATION, CAPTIONS, CAMERA, LANDS, build } from './story.js';
 const q = new URLSearchParams(location.search), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2;
 const r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.setSize(W, H); r.info.autoReset = false;
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
@@ -23,4 +23,4 @@ window.renderAt = t => {
   post(scene, cam, { t, gloom: gloom * .8, focus, mistColor: mist, mist: inside ? 0 : .06 + .16 * gloom, exposure: inside ? 1.25 : 1.02 });
   g.drawImage(r.domElement, 0, 0); captions(g, W, H, CAPTIONS, t); return out.toDataURL('image/jpeg', .95);
 };
-window.READY = true;
+window.LANDS = LANDS; window.READY = true;

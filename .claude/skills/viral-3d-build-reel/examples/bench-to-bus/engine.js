@@ -24,6 +24,7 @@ export function ink(o, w = .0065) {
 }
 // SIGNATURE MOVE: part flies in as a glowing hologram (Fresnel rim + scan lines), lands, then a light sweep turns it solid.
 // Returns update(t). t0 = moment the narrator says the part's name.
+export const landAt = (t0, { fly = .45, hold = .35 } = {}) => t0 + hold * .5 + fly * .65;   // moment of contact: put the thud here
 export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, solid = .35 } = {}) {
   const home = obj.position.clone(), parts = []; obj.traverse(m => m.isMesh && parts.push(m));
   const u = { t: { value: 0 }, fade: { value: 1 }, col: { value: new THREE.Color(HOLO) } };
@@ -37,7 +38,7 @@ export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, 
   const none = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   return t => {
     const dt = t - t0; obj.visible = dt >= 0; if (!obj.visible) return;
-    const k = outBack(dt / fly), s = clamp((dt - fly - hold) / solid), on = dt >= fly + hold;
+    const land = hold * .5 + fly * .65, k = Math.pow(clamp((dt - hold * .5) / (fly * .65)), 2.2), s = clamp((dt - land) / solid), on = dt >= land;
     obj.position.set(home.x + from[0] * (1 - k), home.y + from[1] * (1 - k), home.z + from[2] * (1 - k));
     u.t.value = t; u.fade.value = (1 - s) * (on ? 1.5 : .85 + .15 * Math.sin(dt * 26));
     for (const m of parts) { const d = m.userData; m.material = on ? d.real : none; m.castShadow = on && d.cast; d.e.visible = d.g.visible = s < 1; d.e.material.opacity = 1 - s; }

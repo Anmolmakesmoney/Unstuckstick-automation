@@ -40,6 +40,8 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 `examples/bench-to-bus/` is a full 105 s build reel (street that scrolls under a parked vehicle, 14 kids, rain, snow, interior shots). Reuse `street.js`, `kid.js`, and the patterns in `story.js`: `holo()` for parts that land, `leave()` for parts taken away, `VK` speed table with `dist(t)`. `seg.cjs` renders in resumable 2 s chunks, several workers at once; on a computer with a graphics card run it with `REEL_GPU=chrome` and `REEL_FFMPEG=<path>`.
 
+Contact rules (the first cut failed on these): every wheel sits under a foot or beam and on the ground, kerbs included; nothing hangs in the air, use a jack while parts change; a part hovers, slams home without overshoot, and its sound hits at that exact moment (`LANDS` in `story.js` -> `lands.cjs` -> `mix.py`). Landing sounds are short dry workshop thuds (mallet, tyre drop, door panel), layered and varied. No chime or ringing steel. Look at zoomed stills of each contact before rendering.
+
 `examples/ski-rescue/` is a 30 s test reel (not approved): snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
 - Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
 - Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
