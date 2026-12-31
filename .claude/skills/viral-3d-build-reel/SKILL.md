@@ -42,6 +42,15 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 Contact rules (the first cut failed on these): every wheel sits under a foot or beam and on the ground, kerbs included; nothing hangs in the air, use a jack while parts change; a part hovers, slams home without overshoot, and its sound hits at that exact moment (`LANDS` in `story.js` -> `lands.cjs` -> `mix.py`). Landing sounds are short dry workshop thuds (mallet, tyre drop, door panel), layered and varied. No chime or ringing steel. Look at zoomed stills of each contact before rendering.
 
+**Self-check before every final render. The user should never be the one to find these.** Think about each moment as if it were real, then look:
+1. Contact: at every landing, start, stop and turn, view a zoomed still. Does each part touch what holds it up? What carries the weight while a part is swapped?
+2. Clipping: wheels against kerbs and bumps, parts through walls, floors, hands or people, anything through the lens.
+3. Physics: wheels turn at the speed of travel, things tilt when they climb, people and loose items react to bumps, nothing appears or vanishes without a cause.
+4. Sound: every visible contact has a sound that suits its material, and every sound has a visible cause. Compare each hit with its contact time (within 20 ms), including wheel hits. No sound repeats identically many times in a row.
+5. Motion: low-res draft, then look at every sudden jump in frame difference. No squeezed camera swings.
+6. Leftovers: parts visible before they are added, green glow after contact, cut-off labels, captions over the action.
+Fix what you find, check again, and tell the user only what matters. The user picks the music and approves the final video.
+
 Music: send short plain audio samples and let the user pick before any music goes in. Use a steady bed (90 BPM works) with the voice clearly on top, and snap every landing to the beat in the scene's timing list (`onGrid` in `story.js`), so rigs, jacks and thuds move together. `MUSIC=track.wav python3 mix.py ...` mixes it in. A sound for a wheel hitting something must come from the wheel's position, never a typed time.
 
 `examples/ski-rescue/` is a 30 s test reel (not approved): snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
