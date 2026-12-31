@@ -25,7 +25,7 @@ export function ink(o, w = .0065) {
 // SIGNATURE MOVE: part flies in as a glowing hologram (Fresnel rim + scan lines), lands, then a light sweep turns it solid.
 // Returns update(t). t0 = moment the narrator says the part's name.
 export const landAt = (t0, { fly = .45, hold = .35 } = {}) => t0 + hold * .5 + fly * .65;   // moment of contact: put the thud here
-export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, solid = .35 } = {}) {
+export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, solid = .18 } = {}) {
   const home = obj.position.clone(), parts = []; obj.traverse(m => m.isMesh && parts.push(m));
   const u = { t: { value: 0 }, fade: { value: 1 }, col: { value: new THREE.Color(HOLO) } };
   const ghost = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide,
