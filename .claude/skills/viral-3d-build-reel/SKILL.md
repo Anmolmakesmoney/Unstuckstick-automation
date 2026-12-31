@@ -15,7 +15,7 @@ Works in Claude Code, in the cloud or on a computer. A chat without code tools c
 
 What the user provides: a topic, and a voiceover file (from ElevenLabs or their own voice). If an ElevenLabs connector is on, offer to make the voice and sounds, and say it uses their credits. Without a voice, the video can still be made silent.
 
-Speed: without a graphics card, 1080p took about 3 s per frame, so 14 s of video took 20 minutes and 60 s would take about 80. Render in the background, and only after the stills are approved.
+Speed: without a graphics card, 1080p took about 3 s per frame, so 14 s of video took 20 minutes and 60 s would take about 80. Render in the background after you have checked stills of every beat and a low-res draft yourself. Do not stop to ask the user to approve the script, the pacing or the stills: they check the finished video.
 
 | Story type | Style | How it is made |
 |---|---|---|
@@ -38,6 +38,8 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 ## True drama stories (style A2)
 **Shelved.** The user keeps this 3D style for the building niche (style A), at its normal pace: one continuous, calm camera as in the bathtub demo. The notes below are only for a drama reel the user asks for.
 
+`examples/bench-to-bus/` is a full 105 s build reel (street that scrolls under a parked vehicle, 14 kids, rain, snow, interior shots). Reuse `street.js`, `kid.js`, and the patterns in `story.js`: `holo()` for parts that land, `leave()` for parts taken away, `VK` speed table with `dist(t)`. `seg.cjs` renders in resumable 2 s chunks, several workers at once; on a computer with a graphics card run it with `REEL_GPU=chrome` and `REEL_FFMPEG=<path>`.
+
 `examples/ski-rescue/` is a 30 s test reel (not approved): snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
 - Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
 - Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
@@ -58,7 +60,7 @@ Script: about 2.3-2.8 words per second, short sentences, present tense, "so" and
 
 ## Workflow
 0. **Start from a proven reel (2M+ views), never from an invented idea.** Check the views, read its full script off the burned-in captions, and time every problem and fix. Keep its beat order, timing, words per second and length. Write our own English lines, hero, object and final joke on top. A timed example is in `references/proven-bench-bus.md`.
-1. **Script** in the chat, with a beat table: time, line, problem, part, camera. Get the user's OK.
+1. **Script** in the chat, with a beat table: time, line, problem, part, camera. Do not ask the user to approve it.
 2. **Voiceover first**, 1 take. If the user supplies the audio, fit it with a gentle `atempo` (about 0.92-1.1 keeps it natural), then `loudnorm=I=-14:TP=-1.5`. Get word times with `template/align.py`, and put captions, part landings and camera moves on those words. Hold about 1.5 s after the last word. Add sound with `template/mix.py`: list each effect's peak time in `CUES` so it hits the frame where the action lands (splash, hologram shimmer, clunk when the part turns solid), plus quiet beds (lake, motor, rain). Keep effects about 12 dB under the voice while it speaks. Effects are not stored in the skill; `references/sound.md` has working prompts and the exact commands. Mix after rendering with `ffmpeg -i out/reel.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k out/final.mp4`, so audio changes never need a new render.
 3. **Copy `template/`** to a working folder and run `node setup.cjs`. Edit `story.js`, and `set.js` when the location changes.
 4. **Stills:** `node render.cjs still 0,1.2,5.6 720 720` (the last number is the width). View them, and run the graphics checklist. Check: hero's head in frame, part visible, captions clear of the action, frame 0 already interesting.
