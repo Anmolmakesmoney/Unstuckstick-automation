@@ -1,6 +1,6 @@
 // Under the lake: sandy bed with caustics, the surface seen from below, light shafts, weeds, bubbles. Shown only while the camera is below y = 0.
 import * as THREE from 'three';
-const N = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+const N = `float pm(float x){return mod((34.*x+1.)*x,289.);}float h(vec2 p){p=mod(floor(p+.5),289.);return pm(mod(pm(p.x)+p.y,289.))/289.;}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float cau(vec2 p,float t){float a=n(p*1.7+vec2(t*.5,t*.3)),b=n(p*1.9-vec2(t*.4,-t*.45)+9.);return pow(1.-abs(a-b)*1.6,7.);}`;
 const VS = 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
 export const FOG = new THREE.Color(.02, .13, .16), BED = -2.35;
