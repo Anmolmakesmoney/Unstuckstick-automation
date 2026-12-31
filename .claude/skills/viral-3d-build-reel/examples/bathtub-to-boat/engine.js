@@ -45,11 +45,11 @@ export function holoPart(obj, t0, { from = [0, 1.2, .6], fly = .45, hold = .35, 
   };
 }
 // Original chibi hero: head ~40% of height, glossy dot eyes, thick brows, knit sweater, canvas cap. Recolour/re-hat per channel.
-export function hero({ skin = 0xe6b492, top = 0x2f8f9d, hat = 0xb5402c, pants = 0x35435f, boots = 0x7a4a2c, hair = 0x4a2a1a, beanie = false, goggles = 0, beard = false, pom: hasPom = true } = {}) {
+export function hero({ skin = 0xe6b492, top = 0x2f8f9d, hat = 0xb5402c, pants = 0x35435f, boots = 0x7a4a2c, hair = 0x4a2a1a, beanie = false, goggles = 0, beard = false, pom: hasPom = true, bare = false } = {}) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const S = pbr('skin', skin, { relief: 1, repeat: [2, 1] }), K = pbr('knit', top, { repeat: [1.7, 1], relief: 5 }), KA = pbr('knit', top, { repeat: [.75, .8], relief: 5 }), RB = pbr('knit', new THREE.Color(top).multiplyScalar(.75).getHex(), { repeat: [2.2, .25], relief: 5 }), C = beanie ? pbr('knit', hat, { repeat: [2.4, .8], relief: 5 }) : pbr('canvas', hat, { repeat: [1.6, 1], relief: 1.4 }), P = pbr('canvas', pants, { relief: 2 }), L = pbr('leather', boots, { relief: 3 }), Hr = pbr('bark', hair, { repeat: [5, 1], relief: 6 });
+  const S = pbr('skin', skin, { relief: 1, repeat: [2, 1] }), K = bare ? S : pbr('knit', top, { repeat: [1.7, 1], relief: 5 }), KA = bare ? S : pbr('knit', top, { repeat: [.75, .8], relief: 5 }), RB = bare ? S : pbr('knit', new THREE.Color(top).multiplyScalar(.75).getHex(), { repeat: [2.2, .25], relief: 5 }), C = beanie ? pbr('knit', hat, { repeat: [2.4, .8], relief: 5 }) : pbr('canvas', hat, { repeat: [1.6, 1], relief: 1.4 }), P = bare ? S : pbr('canvas', pants, { relief: 2 }), L = pbr('leather', boots, { relief: 3 }), Hr = pbr('bark', hair, { repeat: [5, 1], relief: 6 });
   body.add(mesh(new THREE.CapsuleGeometry(.2, .2, 14, 36), K, 0, .5, 0));
-  const hem = mesh(new THREE.TorusGeometry(.188, .032, 12, 36), RB, 0, .37, 0); hem.rotation.x = Math.PI / 2; const col = mesh(new THREE.TorusGeometry(.115, .042, 12, 32), RB, 0, .705, .01); col.rotation.x = Math.PI / 2; body.add(hem, col);
+  const hem = mesh(new THREE.TorusGeometry(.188, .032, 12, 36), RB, 0, .37, 0); hem.rotation.x = Math.PI / 2; const col = mesh(new THREE.TorusGeometry(.115, .042, 12, 32), RB, 0, .705, .01); col.rotation.x = Math.PI / 2; body.add(hem, col); if (bare) { hem.visible = false; col.scale.setScalar(.8); }
   const head = new THREE.Group(); head.position.y = .98; body.add(head);
   const skull = mesh(new THREE.SphereGeometry(.3, 48, 36), S); skull.scale.set(1, .95, .95); head.add(skull);
   const hairM = mesh(new THREE.SphereGeometry(.312, 40, 24, Math.PI * .98, Math.PI * 1.04, 0, Math.PI * .66), Hr); hairM.scale.set(1, .97, .97); head.add(hairM);
@@ -71,9 +71,9 @@ export function hero({ skin = 0xe6b492, top = 0x2f8f9d, hat = 0xb5402c, pants = 
   const grin = mesh(new THREE.TorusGeometry(.062, .0125, 8, 24, Math.PI * .8), dark, 0, -.1, .262); grin.rotation.set(.35, 0, Math.PI * 1.1); grin.userData.noInk = true; grin.visible = false; head.add(grin);
   const arms = [], legs = [];
   for (const s of [-1, 1]) {
-    const a = new THREE.Group(); a.position.set(s * .21, .64, 0); const cuff = mesh(new THREE.TorusGeometry(.057, .024, 10, 24), RB, 0, -.265, 0); cuff.rotation.x = Math.PI / 2;
+    const a = new THREE.Group(); a.position.set(s * .21, .64, 0); const cuff = mesh(new THREE.TorusGeometry(.057, .024, 10, 24), RB, 0, -.265, 0); cuff.rotation.x = Math.PI / 2; cuff.visible = !bare;
     const th = mesh(new THREE.CapsuleGeometry(.022, .03, 6, 10), S, -s * .05, -.32, .035); th.rotation.z = -s * .6; a.add(mesh(new THREE.CapsuleGeometry(.07, .2, 10, 24), KA, 0, -.14, 0), cuff, mesh(new THREE.SphereGeometry(.068, 22, 18), S, 0, -.335, 0), th); body.add(a); arms.push(a);
-    const l = new THREE.Group(); l.position.set(s * .1, .32, 0); const boot = mesh(new THREE.SphereGeometry(.1, 22, 16), L, 0, -.25, .035); boot.scale.set(.9, .8, 1.25); const sole = mesh(new THREE.CylinderGeometry(.092, .098, .03, 24), pbr('leather', 0x2a211c), 0, -.32, .035); sole.scale.z = 1.3; l.add(mesh(new THREE.CapsuleGeometry(.08, .14, 10, 20), P, 0, -.12, 0), boot, sole); body.add(l); legs.push(l);
+    const l = new THREE.Group(); l.position.set(s * .1, .32, 0); const boot = mesh(new THREE.SphereGeometry(.1, 22, 16), bare ? S : L, 0, -.25, .035); boot.scale.set(.9, .8, 1.25); const sole = mesh(new THREE.CylinderGeometry(.092, .098, .03, 24), bare ? L : pbr('leather', 0x2a211c), 0, -.32, .035); sole.scale.z = 1.3; l.add(mesh(new THREE.CapsuleGeometry(.08, .14, 10, 20), P, 0, -.12, 0), boot, sole); body.add(l); legs.push(l);
   }
   ink(g, .0065);
   return { g, body, head, eyes, brows, mouth, arms, legs,

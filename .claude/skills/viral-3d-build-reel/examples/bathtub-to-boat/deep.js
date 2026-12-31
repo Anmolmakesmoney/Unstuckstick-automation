@@ -1,0 +1,18 @@
+// Under the lake: sandy bed with caustics, the surface seen from below, light shafts, weeds, bubbles. Shown only while the camera is below y = 0.
+import * as THREE from 'three';
+const N = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float cau(vec2 p,float t){float a=n(p*1.7+vec2(t*.5,t*.3)),b=n(p*1.9-vec2(t*.4,-t*.45)+9.);return pow(1.-abs(a-b)*1.6,7.);}`;
+const VS = 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}';
+export const FOG = new THREE.Color(.02, .13, .16), BED = -2.35;
+export function makeDeep(cx) {
+  const g = new THREE.Group(), time = { value: 0 }, fog = { value: FOG }, M = (fs, o = {}) => new THREE.ShaderMaterial({ vertexShader: VS, uniforms: { time, fog }, fragmentShader: 'varying vec3 w;uniform float time;uniform vec3 fog;' + N + fs, ...o }), plane = (m, y) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), m); p.rotation.x = -Math.PI / 2; p.position.set(cx, y, 0); g.add(p); return p; };
+  plane(M(`void main(){vec2 p=w.xz;float d=length(cameraPosition-w),r=sin(p.x*7.+n(p*1.3)*5.)*.5+.5;vec3 c=mix(vec3(.16,.2,.15),vec3(.36,.36,.24),r*.35+n(p*3.)*.35+n(p*40.)*.3);c*=.55+1.7*cau(p,time);gl_FragColor=vec4(mix(c*vec3(.6,1.,.95),fog,smoothstep(1.5,10.,d)),1.);}`), BED);
+  plane(M(`void main(){vec2 p=w.xz;vec3 V=normalize(w-cameraPosition);float d=length(cameraPosition-w),u=pow(clamp(V.y,0.,1.),1.4);vec3 c=mix(vec3(.03,.2,.24),vec3(.35,.85,.82),u)+vec3(.5,.8,.7)*cau(p*.9,time)*(.25+u);gl_FragColor=vec4(mix(c,fog,smoothstep(2.,12.,d)),1.);}`, { side: THREE.BackSide }), -.01);
+  const ray = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { time }, vertexShader: 'varying vec2 u;varying float k;void main(){u=uv;k=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float time;void main(){float a=smoothstep(0.,.5,u.x)*smoothstep(1.,.5,u.x)*pow(u.y,1.3);gl_FragColor=vec4(vec3(.35,.8,.75)*a*.16*(.7+.3*sin(time*1.3+u.x*4.)),1.);}' });
+  for (let i = 0; i < 9; i++) { const r = new THREE.Mesh(new THREE.PlaneGeometry(.5 + (i * .37 % .7), 3.2), ray); r.position.set(cx - 2.5 + i * 1.05, -1.3, -2.2 + (i * 1.7 % 3.1)); r.rotation.set(0, .5, .32); g.add(r); }
+  const rock = new THREE.MeshStandardMaterial({ color: 0x46574f, roughness: 1, flatShading: true }), weed = new THREE.MeshStandardMaterial({ color: 0x2f7a45, roughness: .9, side: THREE.DoubleSide }), weeds = [];
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, d = 1.5 + i * .27, x = cx + 2.4 + Math.cos(a) * d, z = -1.2 + Math.sin(a) * d * .8; if (z > .6 && x > cx + 2) continue; const m = new THREE.Mesh(new THREE.DodecahedronGeometry(.1 + (i * .13 % .2), 0), rock); m.scale.y = .6; m.position.set(x, BED + .03, z); g.add(m);
+    for (let k = 0; k < 4; k++) { const L = .5 + (i * .31 + k * .23) % .7, b = new THREE.PlaneGeometry(.055, L, 1, 10); b.translate(0, L / 2, 0); const w = new THREE.Mesh(b, weed); w.position.set(x + .16 * Math.cos(k * 1.9), BED, z + .16 * Math.sin(k * 1.9)); w.rotation.y = k; w.userData.o = b.attributes.position.array.slice(); weeds.push(w); g.add(w); } }
+  g.userData.tick = t => { time.value = t; weeds.forEach((w, i) => { const p = w.geometry.attributes.position, o = w.userData.o; for (let k = 0; k < p.count; k++) { const y = o[k * 3 + 1]; p.array[k * 3] = o[k * 3] * (1 - y * .7) + Math.sin(t * 1.4 + i + y * 4) * .12 * y; } p.needsUpdate = true; }); };
+  g.visible = false; return g;
+}
