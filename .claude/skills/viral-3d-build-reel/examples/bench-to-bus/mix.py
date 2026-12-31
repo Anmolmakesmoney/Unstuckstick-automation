@@ -5,10 +5,10 @@ import json, os, re, subprocess, sys
 import numpy as np
 SR = 48000
 CUES = [('whoosh', 2.4, -31, 0), ('whoosh', 13.35, -28, 0), ('set', 13.76, -21, 0, 1.3), ('skid', 16.6, -27, 0), ('whoosh', 21.9, -32, 0), ('whoosh', 22.7, -32, 0), ('skid', 28.2, -25, 0), ('wood', 37.4, -21, 0),
-        ('bump', 44.2, -17, 0), ('bump', 45.15, -18, 0), ('skid', 80.2, -30, 0), ('hiss', 80.0, -24, 0), ('hiss', 83.2, -23, 0), ('hiss', 84.6, -29, 0), ('whoosh', 87.8, -29, 0), ('hiss', 94.1, -29, 0), ('whoosh', 95.9, -25, 0), ('cheer', 97.6, -25, 0), ('horn', 99.75, -23, 0)]
+        ('skid', 80.2, -30, 0), ('hiss', 80.0, -24, 0), ('hiss', 83.2, -23, 0), ('hiss', 84.6, -29, 0), ('whoosh', 87.8, -29, 0), ('hiss', 94.1, -29, 0), ('whoosh', 95.9, -25, 0), ('cheer', 97.6, -25, 0), ('horn', 99.75, -23, 0)]
 # a part landing = workshop thud, layered from (file, level, speed); no chimes, no ringing steel. Times come from the scene itself (lands.json).
 LAYERS = {'set': [('mallet', -21, .92), ('set', -21, 1.25)], 'wheel': [('tyre', -20, 1.3), ('mallet', -24, 1.0)], 'plank': [('set', -20, 1.6), ('panel', -25, 1.15)], 'heavy': [('tyre', -19, .85), ('panel', -20, .85)],
-          'tyre': [('tyre', -19, 1.0), ('set', -22, 1.0)], 'panel': [('panel', -19, 1.0), ('set', -23, 1.2)], 'wrench': [('wrench', -25, .85), ('mallet', -23, .85)], 'kerb': [('tyre', -18, 1.1), ('panel', -22, .8)], 'kerbdown': [('tyre', -22, 1.2)]}
+          'tyre': [('tyre', -19, 1.0), ('set', -22, 1.0)], 'panel': [('panel', -19, 1.0), ('set', -23, 1.2)], 'wrench': [('wrench', -25, .85), ('mallet', -23, .85)], 'kerb': [('tyre', -18, 1.1), ('panel', -22, .8)], 'bump': [('bump', -17, 1.0), ('tyre', -20, .85)], 'kerbdown': [('tyre', -22, 1.2)]}
 last = {}
 for q, (at_, kind) in enumerate(json.load(open('lands.json'))):
     quiet = 4 if at_ - last.get(kind, -9) < .16 else 0; last[kind] = at_   # a quick run of parts: first hit loud, the rest softer
@@ -48,7 +48,10 @@ for k, at, level, (l0, l1), fin, fo in BEDS:
     bed[n - need:] += y
 v = np.zeros((n, 2)); a = load(vo)[:n]; v[:len(a)] = a
 talk = np.clip(smooth((np.sqrt(smooth((v ** 2).mean(1), .05)) > db(-35)).astype(float), .2) * 1.5, 0, 1)
-mix = v + (fx * (1 - .2 * talk)[:, None]) + bed * (1 - .4 * talk)[:, None]   # duck beds ~4 dB, hits ~2 dB
+mus = np.zeros((n, 2))
+if os.environ.get('MUSIC'):   # full-length music bed, a clear step under the voice, a little lower while they talk
+    m = load(os.environ['MUSIC'])[:n]; mus[:len(m)] = m; mus *= db(-14.5) * np.sqrt((v[talk > .9] ** 2).mean() / (m ** 2).mean()) * (1.3 - .3 * talk)[:, None]
+mix = v + mus + (fx * (1 - .2 * talk)[:, None]) + bed * (1 - .4 * talk)[:, None]   # duck beds ~4 dB, hits ~2 dB
 mix[-int(.25 * SR):] *= np.linspace(1, 0, int(.25 * SR))[:, None]
 wav = lambda x, f, p: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', *f, p], input=x.astype('<f4').tobytes(), check=True)
 def lufs(p):
@@ -58,6 +61,6 @@ wav(mix, ['-c:a', 'pcm_f32le'], out)
 wav(mix * db(-14 - float(lufs(out)['input_i'])), ['-af', 'alimiter=limit=0.82:level=false', '-c:a', 'pcm_s16le', '-ar', str(SR)], out)
 r = lufs(out); print('LUFS', r['input_i'], 'true peak', r['input_tp'])
 act = talk > .9; rms = lambda x, m: 20 * np.log10(np.sqrt((x[m] ** 2).mean()) + 1e-9)
-print('while talking: voice %.1f dB, effects %.1f dB' % (rms(v, act), rms((mix - v), act)))
+print('while talking: voice %.1f dB, effects %.1f dB, music %.1f dB' % (rms(v, act), rms(mix - v - mus, act), rms(mus, act) if mus.any() else -99))
 
 if os.environ.get('FXOUT'): wav(fx, ['-c:a', 'pcm_s16le'], os.environ['FXOUT'])
