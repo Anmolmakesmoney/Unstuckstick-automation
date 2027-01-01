@@ -62,6 +62,8 @@ Music: send short plain audio samples and let the user pick before any music goe
 
 `examples/school-bus-to-hotel/` is the most detailed build reel (121 s): cutaway walls, moving info cards, bolts and a drill, air bags, a pin coupling, a turbo, three places, 15 people with their own faces. Start from it for any vehicle or building. How it works and what it copies: `references/proven-minibus-hotel.md`.
 
+`examples/camper-to-sea-house/` is a 108 s build reel told in 48 short shots with hard cuts, above and under water. Start from it for anything with water, or a story with several places. Beats, tools and lessons: `references/proven-underwater-house.md`.
+
 `examples/ski-rescue/` is a 30 s test reel (not approved): snowy mountain set (`set.js`), scene and captions (`story.js`), fast-cut camera (`camera.js`), its own `main.js` (no lake) and `mix.py` cues. Copy these over a copy of `template/`. What works:
 - Open at the worst moment (the person is already hanging), with bystanders shouting in frame. Then explain how it happened, show the danger with one green measuring line, let the first try fail, bring the helpers, hold a silence before the turning point, then relief, one proof card (place, year) and a question.
 - Check the facts in two news sources. Do not use real names of children, real likenesses or the original footage, and do not add injuries or dialogue that were not reported.
