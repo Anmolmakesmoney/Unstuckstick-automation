@@ -1,0 +1,24 @@
+import * as THREE from 'three';
+import { camAt, captions } from './engine.js';
+import { makeSky, makeWorld } from './rail.js';
+import { makePost } from './post.js';
+import { CAMERA, LANDS, T, build, DURATION, CAPTIONS } from './story.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2;
+const r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.setSize(W, H); r.info.autoReset = false; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, W / H, .15, 1600), L = THREE.MathUtils.lerp, day = new THREE.Color(.62, .8, 1.02), warm = new THREE.Color(.55, .74, 1.02), grey = new THREE.Color(.17, .195, .235), nightC = new THREE.Color(.035, .05, .1), dawnC = new THREE.Color(1.05, .72, .5), coldC = new THREE.Color(.74, .83, .97); scene.fog = new THREE.Fog(day.clone(), 60, 520);
+const sky = makeSky(), envS = new THREE.Scene(); envS.add(sky); const pm = new THREE.PMREMGenerator(r); { const g = new THREE.Mesh(new THREE.CircleGeometry(700, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, .34, .26) })); g.position.y = -60; envS.add(g); } scene.environment = pm.fromScene(envS, 0, .1, 1000).texture; scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0x5d6350, .55), sun = new THREE.DirectionalLight(0xffe6c2, 4.1), rim = new THREE.DirectionalLight(0xffd9ae, 1.5), dir = new THREE.Vector3(6, 5.6, 4.4).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(3072, 3072); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 44 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(hemi, sun, sun.target, rim, rim.target);
+const world = makeWorld(scene), update = build(scene), post = makePost(r, W, H), out = document.createElement('canvas'); out.width = W; out.height = H; document.body.append(out); const g = out.getContext('2d');
+window.DURATION = DURATION; window.GPU = (() => { const c = r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; })();
+window.renderAt = t => {
+  const s = update(t), u = sky.userData.u, focus = camAt(CAMERA, t, cam); cam.updateMatrixWorld(); sky.position.copy(cam.position);
+  let k = 0; while (k < CAMERA.length - 2 && t >= CAMERA[k + 1][0]) k++; const kk = THREE.MathUtils.smoothstep(t, CAMERA[k][0], CAMERA[k + 1][0]), fx = L(CAMERA[k][2][0], CAMERA[k + 1][2][0], kk);
+  scene.fog.color.copy(day).lerp(dawnC, s.dawn * .7).lerp(coldC, s.cold).lerp(grey, s.gloom).lerp(nightC, s.night); scene.fog.near = L(L(60, 14, s.gloom), 40, s.cold); scene.fog.far = L(L(520, 120, s.gloom), 480, s.cold);
+  u.time.value = t; u.gloom.value = s.gloom; u.night.value = s.night; u.dawn.value = s.dawn; u.cold.value = s.cold;
+  sun.target.position.set(fx, 1, 0); sun.position.copy(dir).multiplyScalar(22).add(sun.target.position); rim.position.set(fx - 5, 4, -7); rim.target.position.set(fx, 1.4, 0); sun.color.setHex(0xffe6c2).lerp(new THREE.Color(1, .72, .46), s.dawn * .7).lerp(new THREE.Color(.55, .7, 1), s.night);
+  sun.intensity = L(L(4.1, .7, s.gloom), 1.5, s.night); rim.intensity = L(L(1.5, .9, s.gloom), .7, s.night); hemi.intensity = L(L(.6, .85, s.gloom), .6, s.night); scene.environmentIntensity = L(L(.8, .45, s.gloom), .3, s.night);
+  world.update(t, { ...s, cam: cam.position, fogC: scene.fog.color, near: scene.fog.near, far: scene.fog.far });
+  post(scene, cam, { t, gloom: s.gloom * .5, focus, mistColor: scene.fog.color, mist: .05, exposure: L(L(1.06, 1.18, s.gloom), 1.25, s.night) });
+  g.drawImage(r.domElement, 0, 0); captions(g, W, H, CAPTIONS, t); return out.toDataURL('image/jpeg', .95);
+};
+window.LANDS = LANDS; window.T = T; window.READY = true;
