@@ -1,0 +1,26 @@
+import * as THREE from 'three';
+import { camAt, captions } from './engine.js';
+import { makeSky } from './set.js';
+import { makeStreet } from './street.js';
+import { makePost } from './post.js';
+import { DURATION, CAPTIONS, CAMERA, LANDS, build } from './story.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2;
+const r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.setSize(W, H); r.info.autoReset = false;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, W / H, .12, 200);
+const warm = new THREE.Color(1.0, .74, .54), grey = new THREE.Color(.36, .42, .48), snowy = new THREE.Color(.72, .78, .88); scene.fog = new THREE.Fog(warm.clone(), 16, 95);
+const sky = makeSky(), envScene = new THREE.Scene(); envScene.add(sky); scene.environment = new THREE.PMREMGenerator(r).fromScene(envScene, 0, .1, 200).texture; scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xb9cdea, 0x5a5248, .8), sun = new THREE.DirectionalLight(0xffcf9c, 3.9), rim = new THREE.DirectionalLight(0xffb27a, 1.5); sun.position.set(8, 9.5, 2.2); rim.position.set(-5, 4, -7);
+sun.castShadow = true; sun.shadow.mapSize.set(3072, 3072); Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 6.5, bottom: -6.5, near: 1, far: 30 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02; sun.shadow.radius = 3; scene.add(hemi, sun, rim);
+const street = makeStreet(scene), update = build(scene), post = makePost(r, W, H), out = document.createElement('canvas'), mist = new THREE.Color(); out.width = W; out.height = H; document.body.append(out); const g = out.getContext('2d');
+window.DURATION = DURATION; window.GPU = (() => { const c = r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; })();
+window.renderAt = t => {
+  const { gloom, dist, z, snow, inside } = update(t), s = sky.userData.u; 
+  const focus = camAt(CAMERA, t, cam); cam.updateMatrixWorld(); street.update(dist, z, cam.position);
+  scene.fog.color.lerpColors(warm, grey, gloom).lerp(snowy, snow * .45); scene.fog.far = 95 - 35 * Math.max(gloom, snow * .6); s.time.value = t; s.gloom.value = gloom;
+  sun.intensity = 3.9 - 3.2 * gloom - .5 * snow; rim.intensity = 1.5 - 1.0 * gloom; hemi.intensity = .8 + .45 * gloom; scene.environmentIntensity = .7 - .15 * gloom;
+  mist.copy(scene.fog.color);
+  post(scene, cam, { t, gloom: gloom * .8, focus, mistColor: mist, mist: inside ? 0 : .06 + .16 * gloom, exposure: inside ? 1.25 : 1.02 });
+  g.drawImage(r.domElement, 0, 0); captions(g, W, H, CAPTIONS, t); return out.toDataURL('image/jpeg', .95);
+};
+window.LANDS = LANDS; window.READY = true;

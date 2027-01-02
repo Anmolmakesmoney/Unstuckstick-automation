@@ -1,0 +1,24 @@
+import * as THREE from 'three';
+import { camAt, captions } from './engine.js';
+import { makeSky, makeWorld } from './road.js';
+import { makePost } from './post.js';
+import { cards } from './cards.js';
+import { CAMERA, CARDS, LANDS, T, build, DURATION, CAPTIONS } from './story.js';
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2;
+const r = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, powerPreference: 'high-performance' }); r.setSize(W, H); r.info.autoReset = false; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, W / H, .12, 1600), L = THREE.MathUtils.lerp, C = (a, b, c) => new THREE.Color(a, b, c), day = C(.66, .8, .98), nightC = C(.05, .07, .15), dawnC = C(1.15, .62, .4); scene.fog = new THREE.Fog(day.clone(), 60, 520);
+const sky = makeSky(), envS = new THREE.Scene(); envS.add(sky); const pm = new THREE.PMREMGenerator(r); { const g = new THREE.Mesh(new THREE.CircleGeometry(700, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C(.34, .32, .26) })); g.position.y = -60; envS.add(g); } scene.environment = pm.fromScene(envS, 0, .1, 1000).texture; scene.add(sky);
+const hemi = new THREE.HemisphereLight(0xbcd4f2, 0x6d6350, .55), sun = new THREE.DirectionalLight(0xffe6c2, 4.1), rim = new THREE.DirectionalLight(0xffd9ae, 1.5), dir = new THREE.Vector3(5, 5.6, 5.4).normalize(); sun.castShadow = true; sun.shadow.mapSize.set(3072, 3072); Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -10, near: 1, far: 48 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(hemi, sun, sun.target, rim, rim.target);
+const world = makeWorld(scene), update = build(scene), post = makePost(r, W, H), out = document.createElement('canvas'); out.width = W; out.height = H; document.body.append(out); const g = out.getContext('2d');
+window.DURATION = DURATION; window.GPU = (() => { const c = r.getContext(), e = c.getExtension('WEBGL_debug_renderer_info'); return e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : '?'; })();
+window.renderAt = t => {
+  const focus = camAt(CAMERA, t, cam); cam.updateMatrixWorld(); const s = update(t, cam), u = sky.userData.u; sky.position.copy(cam.position);
+  let k = 0; while (k < CAMERA.length - 2 && t >= CAMERA[k + 1][0]) k++; const fx = L(CAMERA[k][2][0], CAMERA[k + 1][2][0], THREE.MathUtils.smoothstep(t, CAMERA[k][0], CAMERA[k + 1][0]));
+  scene.fog.color.copy(day).lerp(dawnC, s.dawn * .7).lerp(nightC, s.night); scene.fog.near = 60; scene.fog.far = 520; u.time.value = t; u.night.value = s.night; u.dawn.value = s.dawn;
+  sun.target.position.set(fx, 1, 0); sun.position.copy(dir).multiplyScalar(24).add(sun.target.position); rim.position.set(fx - 5, 4, -7); rim.target.position.set(fx, 1.4, 0); sun.color.setHex(0xffe6c2).lerp(C(1, .66, .4), s.dawn * .75).lerp(C(.5, .66, 1), s.night);
+  sun.intensity = L(L(4.1, 3.3, s.dawn), 1.25, s.night); rim.intensity = L(1.5, .8, s.night); rim.color.setHex(0xffd9ae).lerp(C(1, .5, .6), s.dawn * .5); hemi.intensity = L(.62, .5, s.night); scene.environmentIntensity = L(L(.8, .62, s.dawn), .26, s.night);
+  world.update(t, { ...s, cam, fogC: scene.fog.color, near: scene.fog.near, far: scene.fog.far });
+  post(scene, cam, { t, gloom: s.night * .25, focus, mistColor: scene.fog.color, mist: .05, exposure: L(1.06, 1.3, s.night) });
+  g.drawImage(r.domElement, 0, 0); captions(g, W, H, CAPTIONS, t); cards(g, W, H, t, CARDS); return out.toDataURL('image/jpeg', .95);
+};
+window.LANDS = LANDS; window.T = T; window.READY = true;

@@ -1,0 +1,15 @@
+# Word timings for a voiceover, offline and free.   pip install pocketsphinx
+# python3 align.py vo.wav "the exact script text"   -> word start end (seconds)
+import re, subprocess, sys
+from pocketsphinx import Decoder
+EXTRA = {'driveshaft': 'D R AY V SH AE F T', 'bathtub': 'B AE TH T AH B', 'outboard': 'AW T B AO R D'}  # add words the dictionary lacks
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-ar', '16000', '-ac', '1', '-f', 's16le', '-'], stdout=subprocess.PIPE, check=True).stdout
+text = re.sub(r"[^a-z' ]+", ' ', sys.argv[2].lower()).split()
+d = Decoder(samprate=16000, bestpath=False, loglevel='FATAL')
+for w, p in EXTRA.items():
+    if d.lookup_word(w) is None: d.add_word(w, p, True)
+missing = sorted({w for w in text if d.lookup_word(w) is None})
+if missing: sys.exit('Add pronunciations to EXTRA for: ' + ', '.join(missing))
+d.set_align_text(' '.join(text)); d.start_utt(); d.process_raw(raw, full_utt=True); d.end_utt()
+for s in d.seg():
+    if not s.word.startswith('<'): print(f"{re.sub(r'[(].*', '', s.word):14}{s.start_frame / 100:7.2f}{s.end_frame / 100:7.2f}")
